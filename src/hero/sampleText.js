@@ -1,5 +1,6 @@
 // Rasterise text on an offscreen 2D canvas and return random points inside the glyphs.
-// Output: Float32Array of xyz triples in CSS pixels, origin at the stage centre, y up.
+// Output: Float32Array of xyz triples in CSS pixels, origin at the stage centre, y up,
+// plus the draw position/size so the same text can be rendered solid.
 
 export function sampleText({ text, font, width, height, count, fontSize = 0, fill = 0.86 }) {
   const w = Math.max(1, Math.round(width));
@@ -22,9 +23,13 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
   const mm = ctx.measureText(text);
   const tw = mm.actualBoundingBoxLeft + mm.actualBoundingBoxRight;
   const th = mm.actualBoundingBoxAscent + mm.actualBoundingBoxDescent;
+  const x = (w - tw) / 2 + mm.actualBoundingBoxLeft;
+  const y = (h - th) / 2 + mm.actualBoundingBoxAscent;
   ctx.fillStyle = '#fff';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(text, (w - tw) / 2 + mm.actualBoundingBoxLeft, (h - th) / 2 + mm.actualBoundingBoxAscent);
+  ctx.fillText(text, x, y);
+  // Where the text was drawn, so callers can redraw it identically (e.g. at a higher resolution).
+  const draw = { x, y, size };
 
   const data = ctx.getImageData(0, 0, w, h).data;
   const filled = [];
@@ -36,7 +41,7 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
 
   const available = filled.length / 2;
   const out = new Float32Array(count * 3);
-  if (available === 0) return { points: out, area: 1 };
+  if (available === 0) return { points: out, area: 1, draw };
 
   // Partial Fisher-Yates: unique pixels while available, then reuse with jitter.
   const idx = new Uint32Array(available);
@@ -55,5 +60,5 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
     out[i * 3 + 1] = h / 2 - (filled[p * 2 + 1] + Math.random());
     out[i * 3 + 2] = 0;
   }
-  return { points: out, area: available };
+  return { points: out, area: available, draw };
 }

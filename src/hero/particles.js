@@ -1,13 +1,22 @@
 // Particle "CJ" hero. Loaded lazily by main.js via dynamic import().
-// One Points draw call; spring physics on the CPU in typed arrays; zero per-frame allocations.
+// At rest CJ is solid (a textured quad drawn from the same raster the particles are sampled from,
+// so both line up exactly). When the pointer disturbs it, the solid letters fade out and the
+// particles scatter; once they settle home, the letters turn solid again and rendering stops.
+// One Points draw call + one quad; spring physics on the CPU in typed arrays; zero per-frame allocations.
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
   DynamicDrawUsage,
+  LinearFilter,
+  Mesh,
+  MeshBasicMaterial,
   OrthographicCamera,
+  PlaneGeometry,
   Points,
+  SRGBColorSpace,
   Scene,
   ShaderMaterial,
   WebGLRenderer,
@@ -23,6 +32,9 @@ const DAMPING = 9; // < 2*sqrt(SPRING) → a little overshoot on the snap back
 const REPEL = 14000; // push strength at the pointer centre
 const BURST = 1100; // one-off velocity kick on tap / click
 const SLEEP_EPS = 0.02; // energy below which the sim sleeps
+const SCATTER_E = 9; // energy (≈ 3px offset) above which CJ counts as dispersed
+const FADE_OUT = 0.08; // s: solid → particles, fast so the break-up feels instant
+const FADE_IN = 0.45; // s: particles → solid, once everything is back home
 
 function deviceTier() {
   const cores = navigator.hardwareConcurrency || 4;
@@ -64,6 +76,7 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform vec3 uColor;
   uniform vec3 uAccent;
+  uniform float uSolid;
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
@@ -71,7 +84,7 @@ const fragmentShader = /* glsl */ `
   void main() {
     float r = length(gl_PointCoord - 0.5);
     if (r > 0.5) discard;
-    float a = smoothstep(0.5, 0.1, r) * vAlpha;
+    float a = smoothstep(0.5, 0.1, r) * vAlpha * (1.0 - uSolid);
     float accentMix = max(vHeat, step(0.95, vSeed));
     gl_FragColor = vec4(mix(uColor, uAccent, accentMix), a);
     #include <colorspace_fragment>
@@ -132,6 +145,7 @@ export async function initHero({ hero, stage, onFail }) {
       uTime: { value: 0 },
       uPixelRatio: { value: dpr },
       uSizeScale: { value: 2 },
+      uSolid: { value: 1 },
       uColor: { value: new Color(css.getPropertyValue('--color-particle').trim() || '#f2efe9') },
       uAccent: { value: new Color(css.getPropertyValue('--color-accent').trim() || '#8fd3ff') },
     },
@@ -143,16 +157,57 @@ export async function initHero({ hero, stage, onFail }) {
 
   const points = new Points(geometry, material);
   points.frustumCulled = false;
+  points.renderOrder = 1;
   scene.add(points);
+
+  // ---------- Solid letters ----------
+  const solidMaterial = new MeshBasicMaterial({
+    color: material.uniforms.uColor.value,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    premultipliedAlpha: true, // pairs with the premultiplied texture: no dark fringe on the glyph edges
+  });
+  const solidGeometry = new PlaneGeometry(1, 1);
+  const solid = new Mesh(solidGeometry, solidMaterial);
+  solid.renderOrder = 0;
+  scene.add(solid);
+  let solidTexture = null;
+
+  // Redraw the text exactly where sampleText drew it, at device resolution so it stays crisp.
+  function drawSolid(draw, w, h) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * dpr));
+    c.height = Math.max(1, Math.round(h * dpr));
+    const ctx = c.getContext('2d');
+    ctx.scale(c.width / w, c.height / h);
+    ctx.font = `400 ${draw.size}px ${FONT}`;
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(TEXT, draw.x, draw.y);
+
+    // New texture per layout: a resized canvas can't reuse the old GPU allocation.
+    solidTexture?.dispose();
+    solidTexture = new CanvasTexture(c);
+    solidTexture.colorSpace = SRGBColorSpace;
+    solidTexture.generateMipmaps = false; // drawn 1:1, never minified
+    solidTexture.minFilter = LinearFilter;
+    solidTexture.premultiplyAlpha = true;
+    solidMaterial.map = solidTexture;
+    solidMaterial.needsUpdate = true;
+    solid.scale.set(w, h, 1);
+  }
 
   let repelRadius = 80;
 
   function layout(scatter) {
     // Same size as the static letters, so the crossfade doesn't jump.
     const fontSize = mark ? parseFloat(getComputedStyle(mark).fontSize) : 0;
-    const { points: sampled, area } = sampleText({ text: TEXT, font: FONT, width, height, count, fontSize });
+    const { points: sampled, area, draw } = sampleText({ text: TEXT, font: FONT, width, height, count, fontSize });
     homes.set(sampled);
     homeAttr.needsUpdate = true;
+    drawSolid(draw, Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+    needsRender = true;
     // Point size from average spacing so density looks the same on every screen.
     const spacing = Math.sqrt(area / drawCount);
     material.uniforms.uSizeScale.value = Math.max(1.6, Math.min(4, spacing * 1.5));
@@ -167,6 +222,11 @@ export async function initHero({ hero, stage, onFail }) {
         positions[i * 3] = homes[i * 3] + Math.cos(a) * d;
         positions[i * 3 + 1] = homes[i * 3 + 1] + Math.sin(a) * d;
       }
+      posAttr.needsUpdate = true;
+    } else {
+      // Start (or re-layout) at rest: solid, no fly-in.
+      positions.set(homes);
+      velocities.fill(0);
       posAttr.needsUpdate = true;
     }
     awake = true;
@@ -222,6 +282,8 @@ export async function initHero({ hero, stage, onFail }) {
 
   // ---------- Simulation ----------
   let awake = true;
+  let energy = 0;
+  let needsRender = true;
 
   function step(dt) {
     const R = repelRadius;
@@ -236,7 +298,7 @@ export async function initHero({ hero, stage, onFail }) {
     const BR2 = BR * BR;
     pointer.burst = false;
 
-    let energy = 0;
+    energy = 0;
     for (let i = 0; i < drawCount; i++) {
       const i3 = i * 3;
       const i2 = i * 2;
@@ -291,6 +353,7 @@ export async function initHero({ hero, stage, onFail }) {
     if (!active && energy < SLEEP_EPS) {
       positions.set(homes);
       velocities.fill(0);
+      energy = 0;
       awake = false;
     }
   }
@@ -316,16 +379,16 @@ export async function initHero({ hero, stage, onFail }) {
       renderer.setSize(width, height, false);
       material.uniforms.uPixelRatio.value = dpr;
       material.uniforms.uSizeScale.value *= 1.2; // keep the letters looking filled
+      needsRender = true;
     }
   }
 
   // ---------- Loop ----------
   let last = 0;
-  let idleFrame = 0;
+  const uSolid = material.uniforms.uSolid;
   function frame(now) {
     const deltaMs = last ? now - last : 16.7;
     last = now;
-    adapt(deltaMs);
     material.uniforms.uTime.value = now / 1000;
 
     if (awake) {
@@ -336,9 +399,20 @@ export async function initHero({ hero, stage, onFail }) {
         step(dt);
         t -= dt;
       }
-      renderer.render(scene, camera);
-    } else if ((idleFrame++ & 1) === 0) {
-      // At rest only the slow shimmer moves: 30fps is plenty and halves the GPU cost.
+    }
+
+    // Solid while at rest, particles while disturbed.
+    const target = awake && energy > SCATTER_E ? 0 : 1;
+    const prev = uSolid.value;
+    const sec = Math.min(deltaMs / 1000, 0.1);
+    if (target < prev) uSolid.value = Math.max(target, prev - sec / FADE_OUT);
+    else if (target > prev) uSolid.value = Math.min(target, prev + sec / FADE_IN);
+    solidMaterial.opacity = uSolid.value;
+
+    // Fully solid and unchanged → the canvas already shows the right image; skip the GPU entirely.
+    if (needsRender || uSolid.value < 1 || uSolid.value !== prev) {
+      needsRender = false;
+      adapt(deltaMs);
       renderer.render(scene, camera);
     }
   }
@@ -374,6 +448,7 @@ export async function initHero({ hero, stage, onFail }) {
     camera.top = height / 2;
     camera.bottom = -height / 2;
     camera.updateProjectionMatrix();
+    needsRender = true;
     refreshRect();
     // Re-sample only on real layout changes; ignores mobile URL-bar height jitter.
     if (relayout) {
@@ -389,6 +464,9 @@ export async function initHero({ hero, stage, onFail }) {
     ro.disconnect();
     geometry.dispose();
     material.dispose();
+    solidGeometry.dispose();
+    solidMaterial.dispose();
+    solidTexture?.dispose();
     renderer.dispose();
     canvas.remove();
   }
@@ -398,7 +476,7 @@ export async function initHero({ hero, stage, onFail }) {
   });
 
   // ---------- Start ----------
-  layout(true);
+  layout(false);
   await renderer.compileAsync(scene, camera);
   ro.observe(canvas);
   updateLoop();

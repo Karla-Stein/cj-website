@@ -235,7 +235,7 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
   place-items: center;
 }
 
-/* Static letters: fallback when 3D is unavailable; the particle version samples this size */
+/* Static solid letters: shown until the 3D loads and whenever it can't; the particle version samples this size */
 .hero__mark {
   margin: 0;
   font-family: var(--font-display);
@@ -245,12 +245,6 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
   letter-spacing: 0.02em;
   color: var(--color-particle);
   user-select: none;
-  /* dotted texture so the fallback reads like the particle version */
-  -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 48%);
-  mask-image: radial-gradient(circle, #000 42%, transparent 48%);
-  -webkit-mask-size: 5px 5px;
-  mask-size: 5px 5px;
-  opacity: 0.9;
   transition: opacity var(--dur-reveal) var(--ease-out);
 }
 
