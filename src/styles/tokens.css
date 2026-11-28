@@ -1,0 +1,47 @@
+/* Brand tokens: the one place to adjust colors, type and spacing. */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Color */
+  --color-bg: #0a0a0a;
+  --color-bg-raised: #141414;
+  --color-text: #f2efe9;
+  --color-text-muted: #9a958c;
+  --color-accent: #8fd3ff;          /* the single accent: ice blue (12.2:1 on bg) */
+  --color-accent-hover: #b0e0ff;
+  --color-on-accent: #0a0a0a;
+  --color-particle: #f2efe9;        /* read by the 3D hero */
+
+  /* Type */
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-eyebrow: 0.75rem;
+  --fs-name: clamp(2rem, 9vw, 3.5rem);
+  --fs-tagline: clamp(1rem, 4.2vw, 1.25rem);
+  --fs-button: 1rem;
+  --fs-secondary: 0.875rem;
+  --tracking-wide: 0.18em;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --gutter: 1.25rem;
+  --content-max: 40rem;
+
+  /* Shape & motion */
+  --radius-button: 2px;
+  --button-height: 3.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-reveal: 900ms;
+}

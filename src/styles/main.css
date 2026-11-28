@@ -1,0 +1,185 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: var(--space-4) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  touch-action: pan-y;              /* vertical scroll always works over the letters */
+  isolation: isolate;
+}
+
+/* Soft vignette for depth; static, costs nothing per frame */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 70% at 50% 35%, var(--color-bg-raised) 0%, var(--color-bg) 70%);
+}
+
+.hero__stage {
+  position: relative;
+  min-height: 14rem;
+  display: grid;
+  place-items: center;
+}
+
+/* Static letters: LCP element and fallback when 3D is unavailable */
+.hero__mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(62vw, 46vh, 26rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--color-particle);
+  user-select: none;
+  /* dotted texture so the fallback reads like the particle version */
+  -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 48%);
+  mask-image: radial-gradient(circle, #000 42%, transparent 48%);
+  -webkit-mask-size: 5px 5px;
+  mask-size: 5px 5px;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.hero__canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) * -1);   /* bleed to the screen edges so scattered particles aren't clipped */
+  width: calc(100% + var(--gutter) * 2);
+  height: 100%;
+  pointer-events: none;             /* never intercepts taps */
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.hero.is-3d .hero__canvas { opacity: 1; }
+.hero.is-3d .hero__mark { opacity: 0; }
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.hero__eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.hero__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-name);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.hero__tagline {
+  margin: var(--space-3) auto var(--space-5);
+  max-width: 28ch;
+  font-size: var(--fs-tagline);
+  color: var(--color-text-muted);
+}
+
+/* Secondary action: deliberately quiet so it never competes with Book a Session */
+.hero__secondary {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--color-text-muted);
+}
+
+.hero__secondary a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.25em;
+  white-space: nowrap;
+}
+
+.hero__secondary a:hover { color: var(--color-accent); }
+.hero__secondary a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* ---------- Waitlist (placeholder until step 4) ---------- */
+.waitlist {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter);
+  scroll-margin-top: var(--space-4);
+}
+
+.waitlist h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-name);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Button ---------- */
+.btn-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-button);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.btn-book:hover { background: var(--color-accent-hover); }
+.btn-book:active { transform: scale(0.98); }
+.btn-book:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+
+@media (min-width: 48rem) {
+  .hero { padding-bottom: var(--space-8); }
+  .btn-book { display: inline-flex; width: auto; min-width: 16rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__mark, .hero__canvas, .btn-book { transition: none; }
+}

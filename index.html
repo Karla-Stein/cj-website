@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" href="data:," /> <!-- TODO: real favicon -->
+    <title>CJ | 1-to-1 Fight Training</title>
+    <meta name="description" content="1-to-1 training with CJ, a former MMA fighter with nearly 20 years of fight experience. Book a session, or join the waitlist for Marbella from March 2027." />
+    <link rel="preload" href="/fonts/anton-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <main>
+      <section class="hero" id="hero" aria-labelledby="hero-name">
+        <div class="hero__stage" data-hero-stage>
+          <p class="hero__mark" aria-hidden="true">CJ</p>
+          <!-- three.js canvas is inserted here lazily -->
+        </div>
+
+        <div class="hero__content">
+          <!-- TODO: confirm eyebrow wording with CJ -->
+          <p class="hero__eyebrow">Former MMA fighter</p>
+          <!-- TODO: CJ's full name -->
+          <h1 class="hero__name" id="hero-name">CJ</h1>
+          <!-- TODO: confirm tagline wording with CJ -->
+          <p class="hero__tagline">1-to-1 training with nearly 20 years of fight experience.</p>
+          <!-- href is a no-JS fallback; booking.js sets it from src/config.js -->
+          <a class="btn-book" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+          <p class="hero__secondary">
+            Training in Marbella from March 2027?
+            <a href="#waitlist">Join the waitlist</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Placeholder so the hero link has a target; the real form is built in step 4. -->
+      <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
+        <h2 id="waitlist-title">Marbella waitlist</h2>
+        <!-- TODO: waitlist form (step 4) -->
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
