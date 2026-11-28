@@ -48,6 +48,9 @@ export function initRing(root = document) {
     const face = document.createElement('div');
     face.className = 'stop__face';
     face.append(...li.childNodes);
+    const shade = document.createElement('div');
+    shade.className = 'stop__shade';
+    face.append(shade);
     const back = decorative(face.cloneNode(true));
     back.className = 'stop__back';
     li.append(face, back);
@@ -66,6 +69,14 @@ export function initRing(root = document) {
   const floor = decorative(document.createElement('div'));
   floor.className = 'ring-floor';
   stage.prepend(floor, mirror); // behind the real ring
+
+  // Shade layers, written directly each frame (front, back and mirror copies).
+  const shadeOf = (el) => [...el.querySelectorAll('.stop__shade')];
+  const ringShades = items.map(shadeOf);
+  const mirrorShades = mirrorItems.map(shadeOf);
+  const ringShade =
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ring-shade')) || 0.72;
+  const lastDepth = new Float32Array(N).fill(-1);
 
   // ---------- State (angles in degrees; +angle brings the next card to the front) ----------
   let angle = 0;
@@ -104,9 +115,17 @@ export function initRing(root = document) {
 
     for (let i = 0; i < N; i++) {
       const rel = mod(i * STEP - angle + 180, 360) - 180; // -180…180, 0 = front
-      const depth = ((1 - Math.cos((rel * Math.PI) / 180)) / 2).toFixed(3); // 0 front … 1 back
-      items[i].style.setProperty('--depth', depth);
-      mirrorItems[i].style.setProperty('--depth', depth);
+      const depth = Math.round(((1 - Math.cos((rel * Math.PI) / 180)) / 2) * 200) / 200; // 0 front … 1 back
+      if (depth === lastDepth[i]) continue;
+      lastDepth[i] = depth;
+      const shade = String(depth * ringShade);
+      for (const s of ringShades[i]) s.style.opacity = shade;
+      for (const s of mirrorShades[i]) s.style.opacity = shade;
+      // Only cards on the near side reflect; fully faded reflections are not drawn at all.
+      const m = mirrorItems[i].style;
+      const reflect = Math.min(1, Math.max(0, (0.55 - depth) * 4));
+      m.opacity = String(reflect);
+      m.visibility = reflect > 0 ? '' : 'hidden';
     }
 
     const idx = mod(Math.round(angle / STEP), N);

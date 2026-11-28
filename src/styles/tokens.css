@@ -26,27 +26,25 @@
   /* Glass (cards) */
   --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.06));
   --glass-fill-fallback: rgba(28, 30, 33, 0.92);  /* browsers without backdrop-filter */
-  --glass-blur: 14px;
+  --glass-blur: 10px;                             /* blur cost grows with radius; 8px on phones (below) */
   --glass-rim: rgba(255, 255, 255, 0.38);         /* bright edge, top-left */
   --glass-rim-soft: rgba(255, 255, 255, 0.06);
   --glass-shine: rgba(255, 255, 255, 0.16);       /* pointer-following highlight */
   --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 
-  /* Light behind the glass: soft drifting accent glows */
+  /* Light behind the glass: soft accent glows (static) */
   --aurora-a: color-mix(in srgb, var(--color-accent) 30%, transparent);
   --aurora-b: rgba(190, 40, 30, 0.2);
 
   /* Story ring */
   --ring-shade: 0.72;                             /* how dark the far side of the ring gets */
   --mirror-strength: 0.42;                        /* reflection opacity at the floor line */
-  --mirror-blur: 1.5px;                           /* reflections soften like a satin floor */
   --mirror-gap: 3px;                              /* space between a card and its reflection */
   --floor-gloss: rgba(255, 255, 255, 0.05);
 
   /* Stacking sections */
   --stack-radius: 1.75rem;
   --stack-shade: 0.65;                            /* max darkening of a covered section */
-  --stack-shrink: 0.06;                           /* max shrink of a covered section */
 
   /* Type */
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
@@ -85,4 +83,9 @@
   --button-height: 3.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-reveal: 900ms;
+}
+
+/* Phones: smaller blur radius, the cheapest win for glass on mobile GPUs */
+@media (max-width: 640px) {
+  :root { --glass-blur: 8px; }
 }

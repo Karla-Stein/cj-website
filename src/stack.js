@@ -1,37 +1,45 @@
 // Stacking sections: each [data-stack] section is position: sticky (see main.css), so the next one
-// slides up over it. This script only feeds CSS three numbers per section:
-//   --h      its height, so tall sections scroll fully before they stick
-//   --cover  0…1, how much of the screen the next section has covered (drives shade + shrink)
-//   transform-origin at the middle of its visible part, so the shrink looks centred
-// One passive scroll listener, batched to one update per frame; writes only when a value changes.
+// slides up over it. This script does two things:
+//   --h      sets each section's height, so tall sections scroll fully before they stick
+//   shade    fades a black layer over a section as the next one covers it
+// Performance: the shade's opacity is set directly on its own compositor layer (will-change in CSS).
+// Nothing on the section itself changes while scrolling, so its content (glass blur included) is never
+// repainted. One passive scroll listener, batched to one update per frame; writes only on change.
 
 export function initStack() {
   const items = [...document.querySelectorAll('[data-stack]')];
   if (items.length < 2) return;
 
-  const last = new Float32Array(items.length).fill(-1);
+  // Every section except the last can be covered, so it gets a shade.
+  const shades = items.slice(0, -1).map((el) => {
+    const s = document.createElement('div');
+    s.className = 'stack-shade';
+    s.setAttribute('aria-hidden', 'true');
+    el.append(s);
+    return s;
+  });
+
+  const maxShade =
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stack-shade')) || 0.65;
+  const last = new Float32Array(shades.length).fill(-1);
   let vh = window.innerHeight;
   let queued = false;
 
   function measure() {
     vh = window.innerHeight;
-    for (const el of items) {
-      const h = el.offsetHeight; // layout height, unaffected by the scale transform
-      el.style.setProperty('--h', `${h}px`);
-      el.style.transformOrigin = `50% ${h > vh ? h - vh / 2 : h / 2}px`;
-    }
+    for (const el of items) el.style.setProperty('--h', `${el.offsetHeight}px`);
     update();
   }
 
   function update() {
     queued = false;
-    for (let i = 0; i < items.length - 1; i++) {
+    for (let i = 0; i < shades.length; i++) {
       const nextTop = items[i + 1].getBoundingClientRect().top;
       const cover = Math.min(1, Math.max(0, (vh - nextTop) / vh));
-      const rounded = Math.round(cover * 500) / 500;
+      const rounded = Math.round(cover * 200) / 200;
       if (rounded !== last[i]) {
         last[i] = rounded;
-        items[i].style.setProperty('--cover', rounded);
+        shades[i].style.opacity = rounded * maxShade;
       }
     }
   }
