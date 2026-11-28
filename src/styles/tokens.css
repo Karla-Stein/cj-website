@@ -25,7 +25,7 @@
   /* Glass (cards) */
   --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.06));
   --glass-fill-fallback: rgba(28, 30, 33, 0.92);  /* browsers without backdrop-filter */
-  --glass-blur: 22px;
+  --glass-blur: 14px;
   --glass-rim: rgba(255, 255, 255, 0.38);         /* bright edge, top-left */
   --glass-rim-soft: rgba(255, 255, 255, 0.06);
   --glass-shine: rgba(255, 255, 255, 0.16);       /* pointer-following highlight */

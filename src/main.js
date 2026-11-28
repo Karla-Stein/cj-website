@@ -3,9 +3,11 @@ import { initNav, initReveals, initInterestLinks, initGlass } from './ui.js';
 import { initWaitlist } from './waitlist.js';
 import { initRing } from './carousel.js';
 import { initStack } from './stack.js';
+import { initMenu } from './menu.js';
 
 bindBookingButtons();
 initNav();
+initMenu();
 initReveals();
 initInterestLinks();
 initWaitlist();

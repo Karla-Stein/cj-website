@@ -24,9 +24,31 @@
           <a href="#media">On the mic</a>
           <a href="#waitlist">Waitlist</a>
         </nav>
-        <a class="btn btn--small" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+        <div class="nav__actions">
+          <a class="btn btn--small" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+          <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+            <span></span><span></span>
+          </button>
+        </div>
       </div>
     </header>
+
+    <!-- Mobile menu (src/menu.js). inert while closed so its links can't be focused. -->
+    <div class="menu" id="menu" data-menu inert>
+      <nav class="menu__links" aria-label="Sections">
+        <a href="#about"><small>01</small>About</a>
+        <a href="#train"><small>02</small>Train</a>
+        <a href="#story"><small>03</small>Story</a>
+        <a href="#partners"><small>04</small>Work with CJ</a>
+        <a href="#media"><small>05</small>On the mic</a>
+        <a href="#waitlist"><small>06</small>Waitlist</a>
+      </nav>
+      <div class="menu__foot">
+        <a class="btn btn--block" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+        <!-- TODO: real Instagram handle -->
+        <p>1-to-1 fight training · Marbella from March 2027 · <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a></p>
+      </div>
+    </div>
 
     <main id="main">
       <!-- ============ HERO ============ -->
