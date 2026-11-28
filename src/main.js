@@ -1,7 +1,8 @@
 import { bindBookingButtons } from './booking.js';
-import { initNav, initReveals, initInterestLinks } from './ui.js';
+import { initNav, initReveals, initInterestLinks, initGlass } from './ui.js';
 import { initWaitlist } from './waitlist.js';
 import { initRing } from './carousel.js';
+import { initStack } from './stack.js';
 
 bindBookingButtons();
 initNav();
@@ -9,6 +10,8 @@ initReveals();
 initInterestLinks();
 initWaitlist();
 initRing();
+initStack();
+initGlass();
 
 const hero = document.querySelector('.hero');
 const stage = hero?.querySelector('[data-hero-stage]');

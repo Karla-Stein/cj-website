@@ -22,6 +22,24 @@
   --color-text-soft: #cfcbc4;       /* body copy on dark, between text and muted */
   --color-nav: rgba(10, 10, 10, 0.78);
 
+  /* Glass (cards) */
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.06));
+  --glass-fill-fallback: rgba(28, 30, 33, 0.92);  /* browsers without backdrop-filter */
+  --glass-blur: 22px;
+  --glass-rim: rgba(255, 255, 255, 0.38);         /* bright edge, top-left */
+  --glass-rim-soft: rgba(255, 255, 255, 0.06);
+  --glass-shine: rgba(255, 255, 255, 0.16);       /* pointer-following highlight */
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+  /* Light behind the glass: soft drifting accent glows */
+  --aurora-a: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --aurora-b: rgba(90, 120, 255, 0.18);
+
+  /* Stacking sections */
+  --stack-radius: 1.75rem;
+  --stack-shade: 0.65;                            /* max darkening of a covered section */
+  --stack-shrink: 0.06;                           /* max shrink of a covered section */
+
   /* Type */
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

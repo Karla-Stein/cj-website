@@ -336,7 +336,112 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
 
 /* ---------- Sections ---------- */
 .section { padding: var(--space-12) 0; }
-.section--tight { padding-top: var(--space-8); }
+.section--tight { padding-top: var(--space-10); }
+.section--marquee { padding-top: 0; }
+.section--marquee .marquee { margin-bottom: var(--space-12); border-top: 0; }
+
+/* ---------- Stacking sections: each one slides up over the last, which stays put ----------
+   src/stack.js sets --h (section height), --cover (0…1, how far the next section has covered it)
+   and the transform origin. Sections taller than the screen scroll fully before they stick. */
+[data-stack] {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--h, 100svh)));
+  background: var(--color-bg);
+  isolation: isolate;
+}
+[data-stack] + [data-stack] {
+  border-radius: var(--stack-radius) var(--stack-radius) 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08), 0 -30px 60px rgba(0, 0, 0, 0.6);
+  overflow: clip;
+}
+/* the shade that falls over a section as the next one covers it */
+[data-stack]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  opacity: calc(var(--cover, 0) * var(--stack-shade));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-stack] { transform: scale(calc(1 - var(--cover, 0) * var(--stack-shrink))); }
+}
+
+/* ---------- Aurora: slow light for the glass to blur ---------- */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+}
+.aurora::before {
+  top: 10%;
+  left: -35vmax;
+  background: radial-gradient(closest-side, var(--aurora-a), transparent);
+}
+.aurora::after {
+  bottom: -10%;
+  right: -40vmax;
+  background: radial-gradient(closest-side, var(--aurora-b), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora::before { animation: drift-a 22s ease-in-out infinite alternate; }
+  .aurora::after { animation: drift-b 28s ease-in-out infinite alternate; }
+}
+@keyframes drift-a { to { transform: translate(30vmax, 15vmax) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-25vmax, -20vmax) scale(0.9); } }
+[data-stack] > .wrap { position: relative; z-index: 1; }
+
+/* ---------- Liquid glass ---------- */
+.glass {
+  position: relative;
+  background: var(--glass-fill-fallback);
+  border: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),     /* top lip catching light */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    var(--glass-shadow);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  }
+}
+/* gradient rim: bright where light hits (top-left), fading round the edge */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg, var(--glass-rim), var(--glass-rim-soft) 35%, var(--glass-rim-soft) 65%, rgba(255, 255, 255, 0.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* specular sheen that follows the pointer (src/ui.js sets --mx/--my on fine pointers) */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 20%) var(--my, -10%), var(--glass-shine), transparent 45%);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
 
 /* ---------- About ---------- */
 .about {
@@ -347,17 +452,19 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
 .stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: var(--color-line);
-  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-card) * 3);
+  overflow: hidden;
 }
 .stat {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
+  position: relative;
+  z-index: 1;
   padding: var(--space-5) var(--space-4);
-  background: var(--color-bg);
 }
+.stat:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, 0.08); }
+.stat:nth-child(-n + 2) { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .stat dt { font-size: var(--fs-small); color: var(--color-text-muted); }
 .stat dd {
   font-family: var(--font-display);
@@ -450,10 +557,9 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
   display: flex;
   flex-direction: column;
   padding: var(--space-6) var(--space-5) var(--space-5);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  border-radius: calc(var(--radius-card) * 3);
 }
+.card > * { position: relative; z-index: 1; }
 .card p { color: var(--color-text-soft); font-size: 0.9375rem; }
 .card .slash-list { color: var(--color-text-muted); font-size: 0.875rem; }
 .card .btn { margin-top: auto; }
@@ -690,7 +796,7 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
 /* ---------- Waitlist form ---------- */
 .waitlist {
   border-top: 1px solid var(--color-line);
-  background: radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%);
+  background: radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%), var(--color-bg);
 }
 .waitlist__box { max-width: calc(var(--content-max) + var(--gutter) * 2); }
 

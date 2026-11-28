@@ -30,7 +30,7 @@
 
     <main id="main">
       <!-- ============ HERO ============ -->
-      <section class="hero" id="top" aria-labelledby="hero-title">
+      <section class="hero" data-stack id="top" aria-labelledby="hero-title">
         <div class="hero__stage" data-hero-stage>
           <p class="hero__mark" aria-hidden="true">CJ</p>
           <!-- three.js canvas is inserted here lazily -->
@@ -54,16 +54,16 @@
         </div>
       </section>
 
-      <!-- ============ MARQUEE ============ -->
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee__track">
-          <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
-          <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
-        </div>
-      </div>
 
       <!-- ============ ABOUT ============ -->
-      <section class="section" id="about" aria-labelledby="about-title">
+      <section class="section section--marquee" data-stack id="about" aria-labelledby="about-title">
+        <div class="marquee" aria-hidden="true">
+          <div class="marquee__track">
+            <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
+            <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
+          </div>
+        </div>
+        <div class="aurora" aria-hidden="true"></div>
         <div class="wrap about">
           <div class="about__text reveal">
             <p class="eyebrow">About CJ</p>
@@ -80,7 +80,7 @@
             <div class="photo__ph"><span>CJ</span><em>TODO: portrait photo</em></div>
           </figure>
 
-          <dl class="stats reveal">
+          <dl class="stats glass reveal">
             <div class="stat"><dt>Fight experience</dt><dd>~20<small>yrs</small></dd></div>
             <div class="stat"><dt>Private coaching</dt><dd>1:1</dd></div>
             <div class="stat"><dt>Fight commentary</dt><dd>Live</dd></div>
@@ -90,13 +90,14 @@
       </section>
 
       <!-- ============ OFFERS ============ -->
-      <section class="section section--tight" id="train" aria-labelledby="train-title">
+      <section class="section section--tight" data-stack id="train" aria-labelledby="train-title">
+        <div class="aurora" aria-hidden="true"></div>
         <div class="wrap">
           <p class="eyebrow reveal">Ways to train</p>
           <h2 class="section-title reveal" id="train-title">Pick your<br />corner.</h2>
 
           <div class="cards">
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="card__num">01</span>
               <h3 class="card__title">Private training</h3>
               <p>One-to-one sessions built around your level and your goals. <!-- TODO: what a session involves, length, price --></p>
@@ -108,7 +109,7 @@
               <a class="btn btn--block" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
             </article>
 
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="pill">Spring 2027</span>
               <span class="card__num">02</span>
               <h3 class="card__title">Fight camps</h3>
@@ -121,7 +122,7 @@
               <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight camp">Register interest</a>
             </article>
 
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="card__num">03</span>
               <h3 class="card__title">Online coaching</h3>
               <p>Not in Marbella? Train with CJ from anywhere. <!-- TODO: what's included --></p>
@@ -138,7 +139,7 @@
       </section>
 
       <!-- ============ STORY (short timeline) ============ -->
-      <section class="section section--tight" id="story" aria-labelledby="story-title">
+      <section class="section section--tight" data-stack id="story" aria-labelledby="story-title">
         <div class="wrap">
           <p class="eyebrow reveal">The story</p>
           <h2 class="section-title reveal" id="story-title">Two decades<br />of fighting.</h2>
@@ -217,13 +218,14 @@
       </section>
 
       <!-- ============ PARTNERS ============ -->
-      <section class="section section--tight" id="partners" aria-labelledby="partners-title">
+      <section class="section section--tight" data-stack id="partners" aria-labelledby="partners-title">
+        <div class="aurora" aria-hidden="true"></div>
         <div class="wrap">
           <p class="eyebrow reveal">Work with CJ</p>
           <h2 class="section-title reveal" id="partners-title">Partners &amp;<br />collaborations.</h2>
 
           <div class="cards">
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="card__num">For hotels &amp; villas</span>
               <h3 class="card__title">Guest experiences</h3>
               <p>Give your guests private training with a former MMA fighter, at your property.</p>
@@ -235,7 +237,7 @@
               <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Hotel or villa partnership">Partner with CJ</a>
             </article>
 
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="card__num">For teams</span>
               <h3 class="card__title">Team sessions</h3>
               <p>A fighter's session for offsites, retreats and team trips. All levels. <!-- TODO: length, group size, sparring yes/no --></p>
@@ -247,7 +249,7 @@
               <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Team session">Enquire for your team</a>
             </article>
 
-            <article class="card reveal">
+            <article class="card glass reveal">
               <span class="card__num">For brands &amp; creators</span>
               <h3 class="card__title">Collaborations</h3>
               <p>Content, campaigns and events with a real fighter who is at home on camera.</p>
@@ -263,7 +265,7 @@
       </section>
 
       <!-- ============ COMMENTARY ============ -->
-      <section class="section section--tight" id="media" aria-labelledby="media-title">
+      <section class="section section--tight" data-stack id="media" aria-labelledby="media-title">
         <div class="wrap media">
           <figure class="photo photo--portrait reveal">
             <!-- TODO: real photo of CJ on commentary -->
@@ -289,7 +291,7 @@
       </section>
 
       <!-- ============ CLOSING CTA ============ -->
-      <section class="section closer" aria-labelledby="closer-title">
+      <section class="section closer" data-stack aria-labelledby="closer-title">
         <div class="wrap">
           <h2 class="closer__title reveal" id="closer-title">Train with someone who has <span>been there.</span></h2>
           <a class="btn btn--block btn--large reveal" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
@@ -299,7 +301,7 @@
       </section>
 
       <!-- ============ WAITLIST / ENQUIRY ============ -->
-      <section class="section waitlist" id="waitlist" aria-labelledby="waitlist-title">
+      <section class="section waitlist" data-stack id="waitlist" aria-labelledby="waitlist-title">
         <div class="wrap waitlist__box">
           <p class="eyebrow eyebrow--accent">Waitlist &amp; enquiries</p>
           <h2 class="section-title" id="waitlist-title">Marbella.<br />From March.</h2>
