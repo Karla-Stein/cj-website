@@ -61,8 +61,8 @@ The front end stays a static Vite build, and future features will call a Django 
 ## Style
 
 - **Premium gym brand** feel, in the spirit of Equinox or Barry's: luxury, moody photography, minimal text, lots of black space.
-- **Reference site:** https://claude.ai/artifact/NboyGNLCboHVKuKZjJMRnG. Take its structure and copy style: huge Anton headlines with an outlined second line, "/" list markers, eyebrow labels, stats grid, offer cards, marquee strip. Do **not** take its orange accent, film-grain overlay, Google Fonts loading, waitlist-only buttons, or its invented timeline facts.
-- **Dark, bold, premium.** Near-black backgrounds, high contrast, strong condensed or heavy display type (Anton), and **one electric, cool accent colour** (e.g. ice blue or acid green). This replaces the earlier brass accent.
+- **Reference site:** https://claude.ai/artifact/NboyGNLCboHVKuKZjJMRnG. Take its structure and copy style: huge Anton headlines with an outlined second line, "/" list markers, eyebrow labels, stats grid, offer cards, marquee strip. Its orange accent is now ours. Do **not** take its film-grain overlay, Google Fonts loading, waitlist-only buttons, or its invented timeline facts.
+- **Dark, bold, premium.** Near-black backgrounds, high contrast, strong condensed or heavy display type (Anton), and **one accent colour: signal orange `#ff5a36`** (6.4:1 on the background). This replaced ice blue, which had replaced the earlier brass.
 - Photography carries the premium look. The 3D is subtle atmosphere, not the main feature.
 - No logo yet: use an Anton wordmark until one exists.
 - Confident and direct tone, not gimmicky. Avoid cliché "fight" visuals such as blood splatter or grunge textures.

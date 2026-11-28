@@ -147,7 +147,7 @@ export async function initHero({ hero, stage, onFail }) {
       uSizeScale: { value: 2 },
       uSolid: { value: 1 },
       uColor: { value: new Color(css.getPropertyValue('--color-particle').trim() || '#f2efe9') },
-      uAccent: { value: new Color(css.getPropertyValue('--color-accent').trim() || '#8fd3ff') },
+      uAccent: { value: new Color(css.getPropertyValue('--color-accent').trim() || '#ff5a36') },
     },
     transparent: true,
     depthTest: false,

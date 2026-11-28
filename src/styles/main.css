@@ -968,7 +968,7 @@ html.menu-open { overflow: hidden; }
 .consent a { color: var(--color-text); }
 
 .form__status { min-height: 1.5em; font-size: 0.9375rem; }
-.form__status.is-error { color: #ff9b8a; }
+.form__status.is-error { color: var(--color-error); }
 
 .form-done { margin-top: var(--space-8); font-size: 1.125rem; }
 .form-done b { color: var(--color-accent); }
