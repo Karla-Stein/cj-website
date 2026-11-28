@@ -749,7 +749,9 @@ main > section > .wrap { position: relative; z-index: 1; }
   margin-top: var(--space-6);
   perspective: 900px;
   perspective-origin: 50% -25%;     /* look down onto the ring: the far side peeks over the front, the floor shows */
-  overflow: hidden;
+  overflow: hidden;                 /* fallback for browsers without overflow: clip */
+  overflow-x: clip;                 /* crop the sides only (no sideways page scroll)… */
+  overflow-y: visible;              /* …so the tops of the far cards aren't cut off */
   touch-action: pan-y;              /* vertical page scroll stays native; horizontal drags spin */
   cursor: grab;
   user-select: none;
