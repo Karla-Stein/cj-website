@@ -746,7 +746,7 @@ main > section > .wrap { position: relative; z-index: 1; }
   --ring-top: var(--space-10);      /* room above for the far side of the ring */
   position: relative;
   height: calc(var(--ring-top) + var(--card-w) * 1.25 * 1.5 + var(--space-6));
-  margin-top: var(--space-6);
+  margin-top: var(--space-8);       /* the far cards rise above the box, so leave room under the intro */
   perspective: 900px;
   perspective-origin: 50% -25%;     /* look down onto the ring: the far side peeks over the front, the floor shows */
   overflow: hidden;                 /* fallback for browsers without overflow: clip */
