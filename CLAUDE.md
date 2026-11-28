@@ -24,7 +24,7 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 
 ## Version 1 scope (live by Christmas 2026)
 
-1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button (Calendly), a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the particle effect as background atmosphere.
+1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button (Calendly), a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the solid "CJ." mark with a liquid ripple on hover or touch (WebGL, lazy-loaded).
 2. **Sticky nav:** wordmark plus a compact Book a Session button.
 3. **About CJ:** real bio, a stats grid and real photos.
 4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027) and online coaching. Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.

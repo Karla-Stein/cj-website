@@ -16,7 +16,7 @@
   --color-accent: #ff5a36;          /* the single accent: signal orange (6.4:1 on bg) */
   --color-accent-hover: #ff7a5c;
   --color-on-accent: #0a0a0a;
-  --color-particle: #f2efe9;        /* read by the 3D hero */
+  --color-particle: #f2efe9;        /* hero CJ colour, read by the WebGL hero */
   --color-line: #262626;            /* hairlines, card borders */
   --color-card: #111111;
   --color-text-soft: #cfcbc4;       /* body copy on dark, between text and muted */

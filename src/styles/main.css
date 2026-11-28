@@ -339,7 +339,7 @@ html.menu-open { overflow: hidden; }
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--gutter) * -1);   /* bleed to the screen edges so scattered particles aren't clipped */
+  left: calc(var(--gutter) * -1);   /* bleed to the screen edges so the liquid isn't clipped */
   width: calc(100% + var(--gutter) * 2);
   height: 100%;
   pointer-events: none;             /* never intercepts taps */

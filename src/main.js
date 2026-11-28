@@ -40,7 +40,7 @@ if (stage && canUse3D()) {
   whenIdle(async () => {
     try {
       await document.fonts.load('400 100px Anton');
-      const { initHero } = await import('./hero/particles.js');
+      const { initHero } = await import('./hero/liquid.js');
       await initHero({ hero, stage, onFail: () => hero.classList.remove('is-3d') });
     } catch (err) {
       // Static letters stay visible; the page is never blank.
