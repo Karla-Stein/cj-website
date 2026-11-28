@@ -9,10 +9,28 @@
     <meta name="description" content="1-to-1 training with CJ, a former MMA fighter with nearly 20 years of fight experience. Book a session, or join the waitlist for Marbella from March 2027." />
     <link rel="preload" href="/fonts/anton-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <script>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <main>
-      <section class="hero" id="hero" aria-labelledby="hero-name">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" data-nav>
+      <div class="nav__inner">
+        <a class="wordmark" href="#top" aria-label="CJ, back to top">CJ<span>.</span></a>
+        <nav class="nav__links" aria-label="Sections">
+          <a href="#about">About</a>
+          <a href="#train">Train</a>
+          <a href="#partners">Work with CJ</a>
+          <a href="#media">On the mic</a>
+          <a href="#waitlist">Waitlist</a>
+        </nav>
+        <a class="btn btn--small" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero__stage" data-hero-stage>
           <p class="hero__mark" aria-hidden="true">CJ</p>
           <!-- three.js canvas is inserted here lazily -->
@@ -20,26 +38,316 @@
 
         <div class="hero__content">
           <!-- TODO: confirm eyebrow wording with CJ -->
-          <p class="hero__eyebrow">Former MMA fighter</p>
-          <!-- TODO: CJ's full name -->
-          <h1 class="hero__name" id="hero-name">CJ</h1>
-          <!-- TODO: confirm tagline wording with CJ -->
-          <p class="hero__tagline">1-to-1 training with nearly 20 years of fight experience.</p>
+          <p class="eyebrow eyebrow--accent">Former MMA fighter · 1-to-1 coach</p>
+          <!-- TODO: confirm headline with CJ ("Nearly 20 years" vs "20 years" vs "Two decades") -->
+          <h1 class="hero__title" id="hero-title">
+            <span>Nearly 20 years.</span>
+            <span class="outline">Real fights.</span>
+          </h1>
+          <p class="hero__tagline">Private training with someone who has actually been in there.</p>
           <!-- href is a no-JS fallback; booking.js sets it from src/config.js -->
-          <a class="btn-book" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+          <a class="btn btn--block" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
           <p class="hero__secondary">
             Training in Marbella from March 2027?
-            <a href="#waitlist">Join the waitlist</a>
+            <a href="#waitlist" data-interest="Private training in Marbella">Join the waitlist</a>
           </p>
         </div>
       </section>
 
-      <!-- Placeholder so the hero link has a target; the real form is built in step 4. -->
-      <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
-        <h2 id="waitlist-title">Marbella waitlist</h2>
-        <!-- TODO: waitlist form (step 4) -->
+      <!-- ============ MARQUEE ============ -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
+          <span>Private 1:1</span><b>/</b><span>Fight camps</span><b>/</b><span>Online coaching</span><b>/</b><span>Team sessions</span><b>/</b><span>Live commentary</span><b>/</b><span>Marbella 2027</span><b>/</b>
+        </div>
+      </div>
+
+      <!-- ============ ABOUT ============ -->
+      <section class="section" id="about" aria-labelledby="about-title">
+        <div class="wrap about">
+          <div class="about__text reveal">
+            <p class="eyebrow">About CJ</p>
+            <h2 class="section-title" id="about-title">Tested in<br />the cage.</h2>
+            <!-- TODO: replace with CJ's real bio (content/bio) -->
+            <p class="lead">
+              Former MMA fighter with <em>nearly 20 years of fight experience</em>, now coaching one person at a time.
+            </p>
+            <p class="body-copy">TODO: two or three sentences from CJ's bio. Background, coaching approach, who the sessions are for.</p>
+          </div>
+
+          <figure class="photo photo--portrait reveal">
+            <!-- TODO: real photo of CJ (AVIF/WebP + srcset, loading="lazy") -->
+            <div class="photo__ph"><span>CJ</span><em>TODO: portrait photo</em></div>
+          </figure>
+
+          <dl class="stats reveal">
+            <div class="stat"><dt>Fight experience</dt><dd>~20<small>yrs</small></dd></div>
+            <div class="stat"><dt>Private coaching</dt><dd>1:1</dd></div>
+            <div class="stat"><dt>Fight commentary</dt><dd>Live</dd></div>
+            <div class="stat"><dt>Marbella from</dt><dd>03.27</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ============ OFFERS ============ -->
+      <section class="section section--tight" id="train" aria-labelledby="train-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">Ways to train</p>
+          <h2 class="section-title reveal" id="train-title">Pick your<br />corner.</h2>
+
+          <div class="cards">
+            <article class="card reveal">
+              <span class="card__num">01</span>
+              <h3 class="card__title">Private training</h3>
+              <p>One-to-one sessions built around your level and your goals. <!-- TODO: what a session involves, length, price --></p>
+              <ul class="slash-list">
+                <li>At your villa</li>
+                <li>At your hotel</li>
+                <li>At the gym</li>
+              </ul>
+              <a class="btn btn--block" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+            </article>
+
+            <article class="card reveal">
+              <span class="pill">Spring 2027</span>
+              <span class="card__num">02</span>
+              <h3 class="card__title">Fight camps</h3>
+              <p>Small-group camps in Marbella. Proper training, real coaching. <!-- TODO: camp length, dates, level --></p>
+              <ul class="slash-list">
+                <li>Small groups</li>
+                <li>In Marbella</li>
+                <li>TODO: dates</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight camp">Register interest</a>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__num">03</span>
+              <h3 class="card__title">Online coaching</h3>
+              <p>Not in Marbella? Train with CJ from anywhere. <!-- TODO: what's included --></p>
+              <ul class="slash-list">
+                <li>Train from anywhere</li>
+                <li>TODO: programme / feedback</li>
+                <li>TODO: check-ins</li>
+              </ul>
+              <!-- TODO: switch to data-book if online sessions are bookable in Calendly -->
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Online coaching">Ask about online</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ STORY (short timeline) ============ -->
+      <section class="section section--tight" id="story" aria-labelledby="story-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">The story</p>
+          <h2 class="section-title reveal" id="story-title">Two decades<br />of fighting.</h2>
+          <p class="body-copy reveal">Swipe through the moments that made the coach.</p>
+        </div>
+
+        <!-- TODO: every stop needs a real year, place, caption and photo from CJ -->
+        <ol class="timeline" aria-label="CJ's story">
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>01</span><em>TODO: photo</em></div></div>
+            <p class="stop__year">TODO</p>
+            <p class="stop__cap">TODO: first fight. Year, place, one line.</p>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>02</span><em>TODO: photo</em></div></div>
+            <p class="stop__year">TODO</p>
+            <p class="stop__cap">TODO: a defining moment.</p>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>03</span><em>TODO: photo</em></div></div>
+            <p class="stop__year">TODO</p>
+            <p class="stop__cap">TODO: from fighter to coach.</p>
+          </li>
+          <li class="stop stop--final">
+            <div class="stop__final">
+              <p class="eyebrow">Next chapter</p>
+              <p class="stop__final-title">Now:<br />Marbella</p>
+              <p>Private 1:1 training from March 2027.</p>
+              <a class="btn btn--dark" href="#waitlist" data-interest="Private training in Marbella">Join the waitlist</a>
+            </div>
+            <p class="stop__year">2027</p>
+            <p class="stop__cap">Marbella, Spain.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ PARTNERS ============ -->
+      <section class="section section--tight" id="partners" aria-labelledby="partners-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">Work with CJ</p>
+          <h2 class="section-title reveal" id="partners-title">Partners &amp;<br />collaborations.</h2>
+
+          <div class="cards">
+            <article class="card reveal">
+              <span class="card__num">For hotels &amp; villas</span>
+              <h3 class="card__title">Guest experiences</h3>
+              <p>Give your guests private training with a former MMA fighter, at your property.</p>
+              <ul class="slash-list">
+                <li>Concierge referral partnership</li>
+                <li>Bookable guest experience</li>
+                <li>Regular resident sessions</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Hotel or villa partnership">Partner with CJ</a>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__num">For teams</span>
+              <h3 class="card__title">Team sessions</h3>
+              <p>A fighter's session for offsites, retreats and team trips. All levels. <!-- TODO: length, group size, sparring yes/no --></p>
+              <ul class="slash-list">
+                <li>Offsites and retreats</li>
+                <li>All levels</li>
+                <li>At your venue or the gym</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Team session">Enquire for your team</a>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__num">For brands &amp; creators</span>
+              <h3 class="card__title">Collaborations</h3>
+              <p>Content, campaigns and events with a real fighter who is at home on camera.</p>
+              <ul class="slash-list">
+                <li>Brand and sponsorship deals</li>
+                <li>Content collaborations</li>
+                <li>Seminars and guest sessions</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Brand or creator collaboration">Collaborate with CJ</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMMENTARY ============ -->
+      <section class="section section--tight" id="media" aria-labelledby="media-title">
+        <div class="wrap media">
+          <figure class="photo photo--portrait reveal">
+            <!-- TODO: real photo of CJ on commentary -->
+            <div class="photo__ph"><span>MIC</span><em>TODO: commentary photo</em></div>
+            <span class="live-badge">On the mic</span>
+          </figure>
+          <div class="media__text">
+            <p class="eyebrow reveal">Commentary &amp; streams</p>
+            <h2 class="section-title reveal" id="media-title">From the cage<br />to the mic.</h2>
+            <p class="body-copy reveal">CJ calls fights live and breaks them down on stream.</p>
+            <ul class="slash-list reveal">
+              <li>Live fight commentary</li>
+              <li>Fight breakdowns and live streams</li>
+              <li>Available for events and promotions</li>
+            </ul>
+            <div class="btn-row reveal">
+              <a class="btn btn--ghost" href="#waitlist" data-interest="Commentary booking">Book CJ for your event</a>
+              <!-- TODO: real stream URL -->
+              <a class="text-link" href="#" target="_blank" rel="noopener">Watch the streams ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CLOSING CTA ============ -->
+      <section class="section closer" aria-labelledby="closer-title">
+        <div class="wrap">
+          <h2 class="closer__title reveal" id="closer-title">Train with someone who has <span>been there.</span></h2>
+          <a class="btn btn--block btn--large reveal" data-book href="https://calendly.com/" target="_blank" rel="noopener">Book a Session</a>
+          <!-- TODO: real Instagram handle -->
+          <a class="text-link reveal" href="https://instagram.com/" target="_blank" rel="noopener">Follow on Instagram ↗</a>
+        </div>
+      </section>
+
+      <!-- ============ WAITLIST / ENQUIRY ============ -->
+      <section class="section waitlist" id="waitlist" aria-labelledby="waitlist-title">
+        <div class="wrap waitlist__box">
+          <p class="eyebrow eyebrow--accent">Waitlist &amp; enquiries</p>
+          <h2 class="section-title" id="waitlist-title">Marbella.<br />From March.</h2>
+          <p class="body-copy">Get on the list and hear first when Marbella sessions open. Teams, venues, brands and events: use the same form.</p>
+
+          <form class="form" name="waitlist" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-waitlist>
+            <input type="hidden" name="form-name" value="waitlist" />
+            <p class="visually-hidden"><label>Don't fill this in: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+            <div class="field">
+              <label for="f-interest">I'm interested in</label>
+              <select id="f-interest" name="interest" required>
+                <option>Private training in Marbella</option>
+                <option>Fight camp</option>
+                <option>Online coaching</option>
+                <option>Team session</option>
+                <option>Hotel or villa partnership</option>
+                <option>Brand or creator collaboration</option>
+                <option>Commentary booking</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+            </div>
+            <div class="field">
+              <label for="f-contact">Phone or Instagram <span>(optional)</span></label>
+              <input id="f-contact" name="contact" type="text" autocomplete="tel" />
+            </div>
+
+            <fieldset class="field field--choice">
+              <legend>Format</legend>
+              <label class="choice"><input type="radio" name="format" value="1-to-1" checked /> <span>1-to-1</span></label>
+              <label class="choice"><input type="radio" name="format" value="Group" /> <span>Group</span></label>
+            </fieldset>
+
+            <div class="field">
+              <label for="f-level">Experience level</label>
+              <select id="f-level" name="level">
+                <option>Complete beginner</option>
+                <option>Some training</option>
+                <option>Regular training</option>
+                <option>Competitive / fought before</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-goals">Goals <span>(optional)</span></label>
+              <textarea id="f-goals" name="goals" rows="3" placeholder="Fitness, self-defence, first fight, a team day…"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-times">Preferred times <span>(optional)</span></label>
+              <input id="f-times" name="times" type="text" placeholder="e.g. weekday mornings" />
+            </div>
+            <div class="field">
+              <label for="f-ref">Referral code <span>(optional)</span></label>
+              <input id="f-ref" name="ref" type="text" autocapitalize="characters" maxlength="24" />
+              <p class="field__note" data-ref-note hidden></p>
+            </div>
+
+            <label class="consent">
+              <input type="checkbox" name="consent" value="yes" required />
+              <span>I agree that CJ may contact me about training and store these details as described in the <a href="/privacy.html">privacy notice</a>.</span>
+            </label>
+
+            <button class="btn btn--block" type="submit">Join the waitlist</button>
+            <p class="form__status" data-form-status role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </section>
     </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <span class="wordmark">CJ<span>.</span></span>
+        <nav class="footer__links" aria-label="Footer">
+          <!-- TODO: real Instagram handle and contact email -->
+          <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+          <a href="mailto:TODO@example.com">Contact</a>
+          <a href="/privacy.html">Privacy</a>
+        </nav>
+        <span class="footer__meta">1-to-1 fight training · Marbella from March 2027</span>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

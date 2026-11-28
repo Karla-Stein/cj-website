@@ -17,11 +17,21 @@
   --color-accent-hover: #b0e0ff;
   --color-on-accent: #0a0a0a;
   --color-particle: #f2efe9;        /* read by the 3D hero */
+  --color-line: #262626;            /* hairlines, card borders */
+  --color-card: #111111;
+  --color-text-soft: #cfcbc4;       /* body copy on dark, between text and muted */
+  --color-nav: rgba(10, 10, 10, 0.78);
 
   /* Type */
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fs-eyebrow: 0.75rem;
+  --fs-display: clamp(2.75rem, 12.5vw, 9rem);   /* hero headline */
+  --fs-section: clamp(2.5rem, 10vw, 6rem);      /* section titles */
+  --fs-card-title: clamp(2rem, 8vw, 2.5rem);
+  --fs-lead: clamp(1.25rem, 5vw, 2rem);
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
   --fs-name: clamp(2rem, 9vw, 3.5rem);
   --fs-tagline: clamp(1rem, 4.2vw, 1.25rem);
   --fs-button: 1rem;
@@ -36,11 +46,16 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-8: 3rem;
+  --space-10: 4.5rem;
+  --space-12: 6rem;
   --gutter: 1.25rem;
   --content-max: 40rem;
+  --page-max: 74rem;
+  --nav-height: 3.75rem;
 
   /* Shape & motion */
   --radius-button: 2px;
+  --radius-card: 6px;
   --button-height: 3.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-reveal: 900ms;

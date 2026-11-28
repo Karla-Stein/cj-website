@@ -1,8 +1,14 @@
 import { bindBookingButtons } from './booking.js';
+import { initNav, initReveals, initInterestLinks } from './ui.js';
+import { initWaitlist } from './waitlist.js';
 
 bindBookingButtons();
+initNav();
+initReveals();
+initInterestLinks();
+initWaitlist();
 
-const hero = document.querySelector('#hero');
+const hero = document.querySelector('.hero');
 const stage = hero?.querySelector('[data-hero-stage]');
 
 function canUse3D() {
