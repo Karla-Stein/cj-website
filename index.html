@@ -142,25 +142,61 @@
         <div class="wrap">
           <p class="eyebrow reveal">The story</p>
           <h2 class="section-title reveal" id="story-title">Two decades<br />of fighting.</h2>
-          <p class="body-copy reveal">Swipe through the moments that made the coach.</p>
+          <p class="body-copy reveal">Spin through the moments that made the coach.</p>
         </div>
 
         <!-- TODO: every stop needs a real year, place, caption and photo from CJ -->
-        <ol class="timeline" aria-label="CJ's story">
+        <!-- 3D ring when JS + motion are available (src/carousel.js); otherwise a plain swipe row. -->
+        <div class="ring-stage" data-ring-stage>
+          <ol class="timeline" aria-label="CJ's story" data-ring>
           <li class="stop">
             <div class="photo photo--stop"><div class="photo__ph"><span>01</span><em>TODO: photo</em></div></div>
-            <p class="stop__year">TODO</p>
-            <p class="stop__cap">TODO: first fight. Year, place, one line.</p>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: first fight. Year, place, one line.</p>
+            </div>
           </li>
           <li class="stop">
             <div class="photo photo--stop"><div class="photo__ph"><span>02</span><em>TODO: photo</em></div></div>
-            <p class="stop__year">TODO</p>
-            <p class="stop__cap">TODO: a defining moment.</p>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: turning point. Year, place, one line.</p>
+            </div>
           </li>
           <li class="stop">
             <div class="photo photo--stop"><div class="photo__ph"><span>03</span><em>TODO: photo</em></div></div>
-            <p class="stop__year">TODO</p>
-            <p class="stop__cap">TODO: from fighter to coach.</p>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: a defining win. Year, place, one line.</p>
+            </div>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>04</span><em>TODO: photo</em></div></div>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: training abroad. Year, place, one line.</p>
+            </div>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>05</span><em>TODO: photo</em></div></div>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: fighter to coach. Year, place, one line.</p>
+            </div>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>06</span><em>TODO: photo</em></div></div>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: the commentary booth. Year, place, one line.</p>
+            </div>
+          </li>
+          <li class="stop">
+            <div class="photo photo--stop"><div class="photo__ph"><span>07</span><em>TODO: photo</em></div></div>
+            <div class="stop__meta">
+              <p class="stop__year">TODO</p>
+              <p class="stop__cap">TODO: what's next. Year, place, one line.</p>
+            </div>
           </li>
           <li class="stop stop--final">
             <div class="stop__final">
@@ -169,10 +205,15 @@
               <p>Private 1:1 training from March 2027.</p>
               <a class="btn btn--dark" href="#waitlist" data-interest="Private training in Marbella">Join the waitlist</a>
             </div>
-            <p class="stop__year">2027</p>
-            <p class="stop__cap">Marbella, Spain.</p>
           </li>
-        </ol>
+          </ol>
+        </div>
+        <div class="wrap ring-hud" data-ring-hud>
+          <button class="ring-btn" type="button" data-ring-prev aria-label="Previous moment">&larr;</button>
+          <p class="ring-count" aria-hidden="true"><span data-ring-count>01</span> / <span data-ring-total>08</span></p>
+          <p class="ring-hint" data-ring-hint>Drag to spin</p>
+          <button class="ring-btn" type="button" data-ring-next aria-label="Next moment">&rarr;</button>
+        </div>
       </section>
 
       <!-- ============ PARTNERS ============ -->
