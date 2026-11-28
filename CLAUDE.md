@@ -24,14 +24,21 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 
 ## Version 1 scope (live by Christmas 2026)
 
-1. **Hero:** value proposition, **Book a Session** button (Calendly), a secondary "Training in Marbella from March 2027? Join the waitlist" link, and a light 3D atmosphere.
-2. **About CJ + sessions:** CJ's real bio and what a 1-to-1 session involves, with real photos.
-3. **Marbella waitlist form:**
-   - Fields: name, email, phone or Instagram handle, goals, experience level, preferred times, and 1-to-1 vs group.
+1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button (Calendly), a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the particle effect as background atmosphere.
+2. **Sticky nav:** wordmark plus a compact Book a Session button.
+3. **About CJ:** real bio, a stats grid and real photos.
+4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027) and online coaching. Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.
+5. **Partners / work with CJ:** hotel and villa partnerships, team sessions for offsites and retreats, and brand or creator collaborations. Each one leads to the waitlist form with the interest pre-selected.
+6. **Commentary & streams:** CJ calls fights live and streams breakdowns, and is available for events.
+7. **Short story timeline:** 3–4 stops, lighter than the reference (no tripled images, no 6+ screens of scroll-jacking), placed below the offers. Every stop is `TODO:` until CJ supplies real years, places and moments.
+8. **Waitlist / enquiry form:**
+   - Fields: name, email, phone or Instagram handle, interest (dropdown, pre-filled by section buttons), goals, experience level, preferred times, 1-to-1 vs group, and a referral code (pre-filled from `?ref=CODE` links for hotel partners, remembered on the device).
    - A consent checkbox linked to the privacy page.
    - Stored in **Netlify Forms**, with an email alert for each sign-up.
-4. **Footer:** Instagram link, privacy page, contact.
-5. **Deploy:** Netlify, a custom domain, and privacy-friendly analytics (Cloudflare Web Analytics) that track Book a Session taps.
+9. **Footer:** Instagram link, privacy page, contact.
+10. **Deploy:** Netlify, a custom domain, and privacy-friendly analytics (Cloudflare Web Analytics) that track Book a Session taps.
+
+If Christmas gets tight, ship sections 1–4, 8, 9 and 10 first. Partners, commentary and the timeline can follow in early January.
 
 ## Later phases (NOT NOW)
 
@@ -54,6 +61,7 @@ The front end stays a static Vite build, and future features will call a Django 
 ## Style
 
 - **Premium gym brand** feel, in the spirit of Equinox or Barry's: luxury, moody photography, minimal text, lots of black space.
+- **Reference site:** https://claude.ai/artifact/NboyGNLCboHVKuKZjJMRnG. Take its structure and copy style: huge Anton headlines with an outlined second line, "/" list markers, eyebrow labels, stats grid, offer cards, marquee strip. Do **not** take its orange accent, film-grain overlay, Google Fonts loading, waitlist-only buttons, or its invented timeline facts.
 - **Dark, bold, premium.** Near-black backgrounds, high contrast, strong condensed or heavy display type (Anton), and **one electric, cool accent colour** (e.g. ice blue or acid green). This replaces the earlier brass accent.
 - Photography carries the premium look. The 3D is subtle atmosphere, not the main feature.
 - No logo yet: use an Anton wordmark until one exists.
@@ -84,7 +92,11 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
 ## Content status
 
 - **Have:** photos and video of CJ, bio and story text. These still need to be added to the project.
-- **Missing:** logo, Calendly link, prices, a domain, and privacy page text.
+- **Confirmed real (OK to use):**
+  - Offers: private 1-to-1 at villas, hotels or the gym; fight camps; online coaching.
+  - Partners: hotel and villa partnerships, team sessions, brand and creator collaborations.
+  - Live fight commentary and streams.
+- **Missing:** logo, Calendly link, prices, a domain, privacy page text, timeline facts (years, places, moments), the Instagram handle and the stream link.
 - Don't invent facts about CJ, such as fight records, titles, gyms, prices or testimonials. Use clearly marked placeholders (`TODO:`) until real content is supplied.
 - Copy is in English. Keep in mind that Spanish could be added later, after the Marbella move.
 
