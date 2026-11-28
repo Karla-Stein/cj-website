@@ -1,8 +1,24 @@
 // Rasterise text on an offscreen 2D canvas and return random points inside the glyphs.
 // Output: Float32Array of xyz triples in CSS pixels, origin at the stage centre, y up,
+// a 0/1 flag per point for the accent part (the last `accentChars` characters, e.g. the "."),
 // plus the draw position/size so the same text can be rendered solid.
 
-export function sampleText({ text, font, width, height, count, fontSize = 0, fill = 0.86 }) {
+// Draw the text in two runs (main + accent) so sampling and the solid texture place the accent identically.
+export function drawText(ctx, text, accentChars, x, y, mainColor, accentColor) {
+  const cut = text.length - accentChars;
+  const main = text.slice(0, cut);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = mainColor;
+  ctx.fillText(main, x, y);
+  const splitX = x + ctx.measureText(main).width;
+  if (accentChars > 0) {
+    ctx.fillStyle = accentColor;
+    ctx.fillText(text.slice(cut), splitX, y);
+  }
+  return splitX;
+}
+
+export function sampleText({ text, font, width, height, count, fontSize = 0, fill = 0.86, accentChars = 0 }) {
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
   const canvas = document.createElement('canvas');
@@ -25,9 +41,7 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
   const th = mm.actualBoundingBoxAscent + mm.actualBoundingBoxDescent;
   const x = (w - tw) / 2 + mm.actualBoundingBoxLeft;
   const y = (h - th) / 2 + mm.actualBoundingBoxAscent;
-  ctx.fillStyle = '#fff';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(text, x, y);
+  const splitX = drawText(ctx, text, accentChars, x, y, '#fff', '#fff');
   // Where the text was drawn, so callers can redraw it identically (e.g. at a higher resolution).
   const draw = { x, y, size };
 
@@ -41,7 +55,8 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
 
   const available = filled.length / 2;
   const out = new Float32Array(count * 3);
-  if (available === 0) return { points: out, area: 1, draw };
+  const accent = new Float32Array(count);
+  if (available === 0) return { points: out, accent, area: 1, draw };
 
   // Partial Fisher-Yates: unique pixels while available, then reuse with jitter.
   const idx = new Uint32Array(available);
@@ -56,9 +71,10 @@ export function sampleText({ text, font, width, height, count, fontSize = 0, fil
     } else {
       p = idx[Math.floor(Math.random() * available)];
     }
+    if (accentChars > 0 && filled[p * 2] >= splitX) accent[i] = 1;
     out[i * 3] = filled[p * 2] + Math.random() - w / 2;
     out[i * 3 + 1] = h / 2 - (filled[p * 2 + 1] + Math.random());
     out[i * 3 + 2] = 0;
   }
-  return { points: out, area: available, draw };
+  return { points: out, accent, area: available, draw };
 }

@@ -21,9 +21,10 @@ import {
   ShaderMaterial,
   WebGLRenderer,
 } from 'three';
-import { sampleText } from './sampleText.js';
+import { drawText, sampleText } from './sampleText.js';
 
-const TEXT = 'CJ';
+const TEXT = 'CJ.';
+const ACCENT_CHARS = 1; // the "." is drawn in the accent colour, like the nav wordmark
 const FONT = 'Anton, Impact, sans-serif';
 
 // Physics tuning (units: CSS px and seconds)
@@ -49,15 +50,18 @@ const vertexShader = /* glsl */ `
   attribute vec3 aHome;
   attribute float aSize;
   attribute float aSeed;
+  attribute float aAccent;
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uSizeScale;
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
+  varying float vAccent;
 
   void main() {
     vec3 p = position;
+    vAccent = aAccent;
     vHeat = clamp(length(p.xy - aHome.xy) / 70.0, 0.0, 1.0);
 
     // Idle shimmer: sub-pixel drift so the letters feel alive when at rest.
@@ -80,12 +84,13 @@ const fragmentShader = /* glsl */ `
   varying float vAlpha;
   varying float vHeat;
   varying float vSeed;
+  varying float vAccent;
 
   void main() {
     float r = length(gl_PointCoord - 0.5);
     if (r > 0.5) discard;
     float a = smoothstep(0.5, 0.1, r) * vAlpha * (1.0 - uSolid);
-    float accentMix = max(vHeat, step(0.95, vSeed));
+    float accentMix = max(max(vHeat, step(0.95, vSeed)), vAccent);
     gl_FragColor = vec4(mix(uColor, uAccent, accentMix), a);
     #include <colorspace_fragment>
   }
@@ -124,6 +129,7 @@ export async function initHero({ hero, stage, onFail }) {
   const velocities = new Float32Array(count * 2);
   const sizes = new Float32Array(count);
   const seeds = new Float32Array(count);
+  const accents = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     sizes[i] = 0.7 + Math.random() * 0.7;
     seeds[i] = Math.random();
@@ -136,8 +142,12 @@ export async function initHero({ hero, stage, onFail }) {
   geometry.setAttribute('aHome', homeAttr);
   geometry.setAttribute('aSize', new BufferAttribute(sizes, 1));
   geometry.setAttribute('aSeed', new BufferAttribute(seeds, 1));
+  const accentAttr = new BufferAttribute(accents, 1);
+  geometry.setAttribute('aAccent', accentAttr);
 
   const css = getComputedStyle(document.documentElement);
+  const particleCss = css.getPropertyValue('--color-particle').trim() || '#f2efe9';
+  const accentCss = css.getPropertyValue('--color-accent').trim() || '#ff5a36';
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -146,8 +156,8 @@ export async function initHero({ hero, stage, onFail }) {
       uPixelRatio: { value: dpr },
       uSizeScale: { value: 2 },
       uSolid: { value: 1 },
-      uColor: { value: new Color(css.getPropertyValue('--color-particle').trim() || '#f2efe9') },
-      uAccent: { value: new Color(css.getPropertyValue('--color-accent').trim() || '#ff5a36') },
+      uColor: { value: new Color(particleCss) },
+      uAccent: { value: new Color(accentCss) },
     },
     transparent: true,
     depthTest: false,
@@ -161,8 +171,8 @@ export async function initHero({ hero, stage, onFail }) {
   scene.add(points);
 
   // ---------- Solid letters ----------
+  // White material: the texture carries the real colours (letters + orange dot).
   const solidMaterial = new MeshBasicMaterial({
-    color: material.uniforms.uColor.value,
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -182,9 +192,7 @@ export async function initHero({ hero, stage, onFail }) {
     const ctx = c.getContext('2d');
     ctx.scale(c.width / w, c.height / h);
     ctx.font = `400 ${draw.size}px ${FONT}`;
-    ctx.fillStyle = '#fff';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(TEXT, draw.x, draw.y);
+    drawText(ctx, TEXT, ACCENT_CHARS, draw.x, draw.y, particleCss, accentCss);
 
     // New texture per layout: a resized canvas can't reuse the old GPU allocation.
     solidTexture?.dispose();
@@ -203,9 +211,13 @@ export async function initHero({ hero, stage, onFail }) {
   function layout(scatter) {
     // Same size as the static letters, so the crossfade doesn't jump.
     const fontSize = mark ? parseFloat(getComputedStyle(mark).fontSize) : 0;
-    const { points: sampled, area, draw } = sampleText({ text: TEXT, font: FONT, width, height, count, fontSize });
+    const { points: sampled, accent, area, draw } = sampleText({
+      text: TEXT, font: FONT, width, height, count, fontSize, accentChars: ACCENT_CHARS,
+    });
     homes.set(sampled);
     homeAttr.needsUpdate = true;
+    accents.set(accent);
+    accentAttr.needsUpdate = true;
     drawSolid(draw, Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
     needsRender = true;
     // Point size from average spacing so density looks the same on every screen.

@@ -333,6 +333,7 @@ html.menu-open { overflow: hidden; }
   user-select: none;
   transition: opacity var(--dur-reveal) var(--ease-out);
 }
+.hero__mark span { color: var(--color-accent); }
 
 .hero__canvas {
   position: absolute;
