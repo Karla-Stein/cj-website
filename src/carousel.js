@@ -38,12 +38,42 @@ export function initRing(root = document) {
   stage.setAttribute('aria-roledescription', 'carousel');
   stage.setAttribute('aria-label', "CJ's story. Use left and right arrow keys to spin.");
 
+  // ---------- Double-sided cards: wrap each card's content as the front, add a copy as the back ----------
+  const decorative = (el) => {
+    el.setAttribute('aria-hidden', 'true');
+    el.inert = true; // copies are visual only: no focus, no clicks on their links
+    return el;
+  };
+  for (const li of items) {
+    const face = document.createElement('div');
+    face.className = 'stop__face';
+    face.append(...li.childNodes);
+    const back = decorative(face.cloneNode(true));
+    back.className = 'stop__back';
+    li.append(face, back);
+  }
+
+  // ---------- Mirror: the same ring, reflected in 3D under the floor ----------
+  const mirror = decorative(document.createElement('ol'));
+  mirror.className = 'timeline ring-mirror';
+  const mirrorItems = items.map((li) => {
+    const m = document.createElement('li');
+    m.className = li.className;
+    m.append(li.querySelector('.stop__face').cloneNode(true));
+    mirror.append(m);
+    return m;
+  });
+  const floor = decorative(document.createElement('div'));
+  floor.className = 'ring-floor';
+  stage.prepend(floor, mirror); // behind the real ring
+
   // ---------- State (angles in degrees; +angle brings the next card to the front) ----------
   let angle = 0;
   let vel = 0;
   let target = 0;
   let width = 240;
   let radius = 300;
+  let mirrorShift = 0; // px: reflects the ring about the floor line under the cards
   let active = -1;
   let interacted = false;
 
@@ -54,20 +84,29 @@ export function initRing(root = document) {
     radius = Math.round((width / 2 / Math.tan(Math.PI / N)) * 1.12);
     stage.style.setProperty('--card-w', `${width}px`);
     items.forEach((el, i) => {
-      el.style.transform = `rotateY(${i * STEP}deg) translateZ(${radius}px)`;
+      const t = `rotateY(${i * STEP}deg) translateZ(${radius}px)`;
+      el.style.transform = t;
+      mirrorItems[i].style.transform = t;
     });
+    // Mirror about the plane y = cardHeight + gap. With the transform origin at the card centre,
+    // translateY(h + 2·gap) then scaleY(-1) maps every point y to 2·(h + gap) − y.
+    const gap = parseFloat(getComputedStyle(stage).getPropertyValue('--mirror-gap')) || 0;
+    mirrorShift = width * 1.25 + 2 * gap;
     render();
   }
 
   // ---------- Render ----------
   function render() {
     const tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, vel * -0.012));
-    list.style.transform = `translateZ(${-radius}px) rotateZ(${tilt}deg) rotateY(${-angle}deg)`;
+    const ring = `translateZ(${-radius}px) rotateZ(${tilt}deg) rotateY(${-angle}deg)`;
+    list.style.transform = ring;
+    mirror.style.transform = `translateY(${mirrorShift}px) scaleY(-1) ${ring}`;
 
     for (let i = 0; i < N; i++) {
       const rel = mod(i * STEP - angle + 180, 360) - 180; // -180…180, 0 = front
-      const depth = (1 - Math.cos((rel * Math.PI) / 180)) / 2; // 0 front … 1 back
-      items[i].style.setProperty('--depth', depth.toFixed(3));
+      const depth = ((1 - Math.cos((rel * Math.PI) / 180)) / 2).toFixed(3); // 0 front … 1 back
+      items[i].style.setProperty('--depth', depth);
+      mirrorItems[i].style.setProperty('--depth', depth);
     }
 
     const idx = mod(Math.round(angle / STEP), N);
@@ -84,7 +123,7 @@ export function initRing(root = document) {
     if (on) el.setAttribute('aria-current', 'true');
     else el.removeAttribute('aria-current');
     // Only the front card's links are reachable by keyboard.
-    for (const a of el.querySelectorAll('a, button')) a.tabIndex = on ? 0 : -1;
+    for (const a of el.querySelector('.stop__face').querySelectorAll('a, button')) a.tabIndex = on ? 0 : -1;
   }
 
   // ---------- Loop ----------

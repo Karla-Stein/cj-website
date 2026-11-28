@@ -746,11 +746,12 @@ html.menu-open { overflow: hidden; }
 /* ----- 3D ring ----- */
 .is-ring .ring-stage {
   --card-w: 15rem;                  /* set from JS on resize */
+  --ring-top: var(--space-10);      /* room above for the far side of the ring */
   position: relative;
-  height: calc(var(--card-w) * 1.25 * 1.45 + var(--space-8));
+  height: calc(var(--ring-top) + var(--card-w) * 1.25 * 1.5 + var(--space-6));
   margin-top: var(--space-6);
   perspective: 900px;
-  perspective-origin: 50% -15%;     /* look down onto the ring so it reads as a rondel and the floor reflection shows */
+  perspective-origin: 50% -25%;     /* look down onto the ring: the far side peeks over the front, the floor shows */
   overflow: hidden;
   touch-action: pan-y;              /* vertical page scroll stays native; horizontal drags spin */
   cursor: grab;
@@ -763,7 +764,7 @@ html.menu-open { overflow: hidden; }
 
 .is-ring .timeline {
   position: absolute;
-  top: var(--space-6);
+  top: var(--ring-top);
   left: 50%;
   width: var(--card-w);
   aspect-ratio: 4 / 5;
@@ -775,30 +776,67 @@ html.menu-open { overflow: hidden; }
   will-change: transform;
 }
 
+/* Each card is double-sided (JS wraps the content in .stop__face and adds a .stop__back copy),
+   so the far side of the ring shows cards too, not empty space. */
 .is-ring .stop {
   position: absolute;
   inset: 0;
   overflow: visible;
+  border-radius: var(--radius-card);
+  background: none;
+  transform-style: preserve-3d;
+}
+.stop__face,
+.stop__back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-card);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
   outline: 1px solid rgba(255, 255, 255, 0.07);
-  /* mirrored floor: Chrome/Safari draw it, other browsers just skip it */
-  -webkit-box-reflect: below 14px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.16));
 }
-.is-ring .stop > * { border-radius: var(--radius-card); overflow: hidden; }
-.is-ring .stop .photo { border-radius: var(--radius-card); }
-/* Cards further round the ring fall into shadow; --depth (0 front … 1 side) comes from JS */
-.is-ring .stop::after {
+.stop__back { transform: rotateY(180deg); }
+/* Cards further round the ring fall into shadow; --depth (0 front … 1 back) comes from JS */
+.stop__face::after,
+.stop__back::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-card);
   background: var(--color-bg);
-  opacity: calc(var(--depth, 0) * 0.8);
+  opacity: calc(var(--depth, 0) * var(--ring-shade));
   pointer-events: none;
 }
-.is-ring .stop.is-active { outline-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+.is-ring .stop.is-active .stop__face { outline-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
+
+/* ----- Mirror: a real 3D reflection of the ring under a glossy floor ----- */
+.ring-mirror { pointer-events: none; }
+.ring-mirror .stop {
+  transform-style: flat;
+  /* only cards on the near side reflect; the far side is hidden behind them anyway */
+  opacity: clamp(0, calc((0.55 - var(--depth, 0)) * 4), 1);
+  filter: blur(var(--mirror-blur));
+  /* the reflection is flipped, so the card's bottom edge (touching the floor) is strongest */
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, var(--mirror-strength)), rgba(0, 0, 0, calc(var(--mirror-strength) * 0.3)) 28%, transparent 60%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, var(--mirror-strength)), rgba(0, 0, 0, calc(var(--mirror-strength) * 0.3)) 28%, transparent 60%);
+}
+.ring-mirror .stop__face { backface-visibility: visible; -webkit-backface-visibility: visible; box-shadow: none; }
+
+/* Floor: a faint gloss band at the contact line + a soft shadow pooling under the front card */
+.ring-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--ring-top) + var(--card-w) * 1.25 + var(--mirror-gap));
+  height: calc(var(--card-w) * 0.9);
+  pointer-events: none;
+  background:
+    radial-gradient(40% 14% at 50% 0%, rgba(0, 0, 0, 0.55), transparent 100%),
+    radial-gradient(70% 45% at 50% 0%, var(--floor-gloss), transparent 70%),
+    linear-gradient(to bottom, transparent, var(--color-bg) 85%);
+}
 
 .is-ring .ring-hud {
   display: flex;

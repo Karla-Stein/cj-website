@@ -36,6 +36,13 @@
   --aurora-a: color-mix(in srgb, var(--color-accent) 30%, transparent);
   --aurora-b: rgba(190, 40, 30, 0.2);
 
+  /* Story ring */
+  --ring-shade: 0.72;                             /* how dark the far side of the ring gets */
+  --mirror-strength: 0.42;                        /* reflection opacity at the floor line */
+  --mirror-blur: 1.5px;                           /* reflections soften like a satin floor */
+  --mirror-gap: 3px;                              /* space between a card and its reflection */
+  --floor-gloss: rgba(255, 255, 255, 0.05);
+
   /* Stacking sections */
   --stack-radius: 1.75rem;
   --stack-shade: 0.65;                            /* max darkening of a covered section */
