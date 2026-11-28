@@ -426,16 +426,21 @@ html.menu-open { overflow: hidden; }
 .section--marquee { padding-top: 0; }
 .section--marquee .marquee { margin-bottom: var(--space-12); border-top: 0; }
 
-/* ---------- Stacking sections: each one slides up over the last, which stays put ----------
-   src/stack.js sets --h (section height), --cover (0…1, how far the next section has covered it)
-   and the transform origin. Sections taller than the screen scroll fully before they stick. */
-[data-stack] {
-  position: sticky;
-  top: min(0px, calc(100svh - var(--h, 100svh)));
+/* ---------- Stacking sections: a few pinned sections that the next section slides up over ----------
+   Only sections marked [data-stack] stick (src/stack.js sets --h, their height, so tall ones scroll
+   fully before they stick). Every section has a background and is positioned, so the one after a
+   pinned section paints over it. */
+main > section {
+  position: relative;
   background: var(--color-bg);
   isolation: isolate;
 }
-[data-stack] + [data-stack] {
+main > section > .wrap { position: relative; z-index: 1; }
+[data-stack] {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--h, 100svh)));
+}
+[data-stack] + section {
   border-radius: var(--stack-radius) var(--stack-radius) 0 0;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08), 0 -30px 60px rgba(0, 0, 0, 0.6);
   overflow: clip;
@@ -479,7 +484,6 @@ html.menu-open { overflow: hidden; }
   background: radial-gradient(closest-side, var(--aurora-b), transparent);
 }
 /* Static on purpose: moving light behind the glass forces the blur to be recomputed every frame. */
-[data-stack] > .wrap { position: relative; z-index: 1; }
 
 /* ---------- Liquid glass ---------- */
 .glass {

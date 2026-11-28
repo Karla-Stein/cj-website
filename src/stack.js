@@ -1,5 +1,5 @@
-// Stacking sections: each [data-stack] section is position: sticky (see main.css), so the next one
-// slides up over it. This script does two things:
+// Stacking sections: each [data-stack] section is position: sticky (see main.css), so the section
+// right after it slides up over it. This script does two things:
 //   --h      sets each section's height, so tall sections scroll fully before they stick
 //   shade    fades a black layer over a section as the next one covers it
 // Performance: the shade's opacity is set directly on its own compositor layer (will-change in CSS).
@@ -7,11 +7,11 @@
 // repainted. One passive scroll listener, batched to one update per frame; writes only on change.
 
 export function initStack() {
-  const items = [...document.querySelectorAll('[data-stack]')];
-  if (items.length < 2) return;
+  const items = [...document.querySelectorAll('[data-stack]')].filter((el) => el.nextElementSibling);
+  if (!items.length) return;
+  const covers = items.map((el) => el.nextElementSibling);
 
-  // Every section except the last can be covered, so it gets a shade.
-  const shades = items.slice(0, -1).map((el) => {
+  const shades = items.map((el) => {
     const s = document.createElement('div');
     s.className = 'stack-shade';
     s.setAttribute('aria-hidden', 'true');
@@ -34,7 +34,7 @@ export function initStack() {
   function update() {
     queued = false;
     for (let i = 0; i < shades.length; i++) {
-      const nextTop = items[i + 1].getBoundingClientRect().top;
+      const nextTop = covers[i].getBoundingClientRect().top;
       const cover = Math.min(1, Math.max(0, (vh - nextTop) / vh));
       const rounded = Math.round(cover * 200) / 200;
       if (rounded !== last[i]) {
