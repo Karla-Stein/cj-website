@@ -27,7 +27,7 @@ class Command(BaseCommand):
         )
         SessionType.objects.update_or_create(
             slug="online-45",
-            defaults={"name": "TODO: Online coaching call", "duration_minutes": 45, "buffer_minutes": 15, "order": 2},
+            defaults={"name": "TODO: Online coaching call", "duration_minutes": 45, "buffer_minutes": 15, "order": 2, "is_online": True},
         )
         if not WeeklyHours.objects.exists():
             for weekday in range(0, 6):  # TODO: CJ's real hours. Placeholder: Mon–Sat, 7–12 and 16–20

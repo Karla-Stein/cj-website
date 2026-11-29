@@ -5,7 +5,7 @@ const REF_KEY = 'cj_ref';
 
 const cleanRef = (v) => (v || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
 
-function readStoredRef() {
+export function readStoredRef() {
   try { return cleanRef(localStorage.getItem(REF_KEY)); } catch { return ''; }
 }
 function storeRef(code) {

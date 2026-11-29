@@ -150,6 +150,15 @@ class ApiTests(BookingTestCase):
     def test_naive_datetime_rejected(self):
         self.assertEqual(self.post(start=f"{self.day}T09:00:00").status_code, 400)
 
+    def test_online_session_forces_online_location(self):
+        SessionType.objects.create(name="Online", slug="online-45", duration_minutes=45, buffer_minutes=0, is_online=True)
+        res = self.post(session_type="online-45", location="villa")  # no address needed
+        self.assertEqual(res.status_code, 201, res.content)
+        self.assertEqual(Booking.objects.get().location, "online")
+
+    def test_in_person_session_cannot_pick_online(self):
+        self.assertEqual(self.post(location="online").status_code, 400)
+
     def test_referral_code_uppercased(self):
         self.post(ref="hotelmar")
         self.assertEqual(Booking.objects.get().ref_code, "HOTELMAR")

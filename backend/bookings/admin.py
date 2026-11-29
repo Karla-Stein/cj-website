@@ -9,7 +9,7 @@ from .models import Booking, SessionType, TimeOff, WeeklyHours
 
 @admin.register(SessionType)
 class SessionTypeAdmin(admin.ModelAdmin):
-    list_display = ["name", "duration_minutes", "buffer_minutes", "price", "is_active", "order"]
+    list_display = ["name", "duration_minutes", "buffer_minutes", "price", "is_online", "is_active", "order"]
     list_editable = ["is_active", "order"]
     prepopulated_fields = {"slug": ["name"]}
 

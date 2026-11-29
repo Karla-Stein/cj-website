@@ -39,6 +39,7 @@ def _session_type_json(st):
         "name": st.name,
         "description": st.description,
         "duration_minutes": st.duration_minutes,
+        "is_online": st.is_online,
         "price": str(st.price) if st.price is not None else None,
     }
 
@@ -98,6 +99,11 @@ class BookingForm(forms.Form):
 
     def clean(self):
         data = super().clean()
+        st = data.get("session_type")
+        if st and st.is_online:
+            data["location"], data["address"] = Booking.Location.ONLINE, ""
+        elif data.get("location") == Booking.Location.ONLINE:
+            self.add_error("location", "Pick where you'd like to train.")
         if data.get("location") in (Booking.Location.VILLA, Booking.Location.HOTEL) and not data.get("address"):
             self.add_error("address", "Tell us the villa or hotel.")
         return data

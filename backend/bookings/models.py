@@ -28,6 +28,7 @@ class SessionType(models.Model):
         max_digits=8, decimal_places=2, null=True, blank=True,
         help_text="Display only for now. No online payment yet.",
     )
+    is_online = models.BooleanField(default=False, help_text="Online session: no gym/villa/hotel question.")
     is_active = models.BooleanField(default=True, help_text="Untick to hide it from the booking page.")
     order = models.PositiveSmallIntegerField(default=0, help_text="Lower numbers are listed first.")
 
