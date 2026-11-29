@@ -40,7 +40,13 @@ if not SECRET_KEY:
     SECRET_KEY = "dev-only-insecure-key"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")  # e.g. https://api.example.com (for the admin)
+if os.environ.get("RAILWAY_ENVIRONMENT"):
+    ALLOWED_HOSTS += ["healthcheck.railway.app"]  # Railway's deploy health check uses this host
+    if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
+        ALLOWED_HOSTS += [os.environ["RAILWAY_PUBLIC_DOMAIN"]]
+        CSRF_TRUSTED_ORIGINS_DEFAULT = f"https://{os.environ['RAILWAY_PUBLIC_DOMAIN']}"
+
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", globals().get("CSRF_TRUSTED_ORIGINS_DEFAULT", ""))  # admin login
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -139,6 +145,7 @@ BOOKING = {
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Railway terminates HTTPS in front of Django
     SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^health/$"]  # the health check calls over plain HTTP inside Railway
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
