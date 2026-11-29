@@ -4,14 +4,13 @@
 
 A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fight experience who offers **1-to-1 training**. CJ is **moving to Marbella in March 2027**.
 
-- **From January 2027:** visitors book sessions at CJ's *current* location through Calendly. Keep that location vague on the site; Calendly shows where.
+- **From January 2027:** visitors book sessions at CJ's *current* location through our own **Django booking backend** (instant confirmation, no online payment yet). Keep that location vague on the site; the booking confirmation says where. If the backend isn't ready by Christmas, Calendly is the fallback.
 - **Now until March:** visitors interested in Marbella **join a waitlist**.
-- **By March 2027:** a real backend (Django + database) is in place.
 
 **Main goal:** get visitors to click **Book a Session**. Every page and section should lead toward that button. The Marbella waitlist is the **secondary** action: smaller and lower down, never competing with the main button. Judge design decisions by whether they help or hurt booking.
 
 **Success measures:**
-1. Calendly bookings from January.
+1. Confirmed bookings from January.
 2. Marbella waitlist sign-ups.
 3. Book a Session taps, tracked in analytics.
 
@@ -24,7 +23,7 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 
 ## Version 1 scope (live by Christmas 2026)
 
-1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button (Calendly), a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the solid "CJ." mark with a liquid ripple on hover or touch (WebGL, lazy-loaded).
+1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button, a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the solid "CJ." mark with a liquid ripple on hover or touch (WebGL, lazy-loaded).
 2. **Sticky nav:** wordmark plus a compact Book a Session button.
 3. **About CJ:** real bio, a stats grid and real photos.
 4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027) and online coaching. Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.
@@ -40,22 +39,32 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 
 If Christmas gets tight, ship sections 1–4, 8, 9 and 10 first. Partners, commentary and the timeline can follow in early January.
 
+## Booking backend (building now, aiming for Christmas 2026)
+
+- **Django + Postgres** in `backend/` (same repo). The front end stays a static Vite build on Netlify and calls the Django API.
+- **Hosting:** Django on **Railway** (EU), Postgres on **Neon** free tier (EU). Transactional email via a free-tier provider (e.g. Resend). Locally: Postgres.app.
+- **Instant booking:** a visitor picks a free slot and it is confirmed straight away; client and CJ both get an email. CJ manages bookings, availability and time off in the Django admin.
+- **No double bookings:** enforced in Postgres with an exclusion constraint, not only in Python.
+- **No online payment yet.** Keep the data model ready for Stripe (e.g. a nullable price), but don't add payment code.
+- Build order: core (models, admin, slots, booking API, tests) → booking UI on the site → deploy → confirmation and reminder emails → cancel/reschedule links.
+- **Fallback:** if it isn't ready by Christmas, ship v1 with Calendly through `src/booking.js`.
+
 ## Later phases (NOT NOW)
 
-- **Early January 2027:** gallery, video and FAQ.
-- **January–March 2027:** **Django** backend with a real database. Import the waitlist from the Netlify Forms CSV export, then build custom booking (including team and group sessions) to replace Calendly.
-- **After that:** **Stripe** payments, then a **digital product shop** (e.g. training programs) on the same Django backend.
+- **Early January 2027:** gallery, video and FAQ. Import the waitlist from the Netlify Forms CSV export into Django.
+- **Then:** team and group sessions, **Stripe** payments, then a **digital product shop** (e.g. training programs) on the same Django backend.
 - **After the move:** possibly a Spanish version.
 
-The front end stays a static Vite build, and future features will call a Django API. Don't add backend or payment code until that phase starts.
+Don't add payment or shop code until that phase starts.
 
 ## Stack and constraints
 
 - **Vite** with **vanilla JavaScript** and **three.js**. No front-end framework.
 - Plain HTML and CSS for content and layout. three.js only for the 3D elements.
 - Use `npm run dev` for development and `npm run build` for the production build.
-- **Hosting:** Netlify (static site, with Netlify Forms for the waitlist).
-- **Budget:** small, a few euros a month (domain, possibly a paid Calendly tier).
+- **Back end:** Django + Postgres in `backend/` (see Booking backend).
+- **Hosting:** Netlify for the static site (with Netlify Forms for the waitlist); Railway + Neon for the backend. Each push to `main` costs Netlify deploy credits, so batch pushes.
+- **Budget:** small, a few euros a month (domain, Railway ~$5/month).
 - **Builder:** comfortable with code. Keep explanations short.
 
 ## Style
@@ -85,8 +94,8 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
 
 ## Booking
 
-- **Now:** Book a Session opens **Calendly** (popup or link). The Calendly URL lives in one value in `src/config.js`, not scattered through the HTML. The builder is setting up the Calendly account.
-- **Later:** the Django booking backend. Every booking button goes through `src/booking.js`, so moving off Calendly means changing one place.
+- Book a Session opens our own booking flow, backed by the Django API. Every booking button goes through `src/booking.js`, and the API URL lives in one value in `src/config.js`.
+- Calendly stays possible as a fallback through the same module.
 - Keep the waitlist form's submit logic in one module too, so it can be pointed at the Django API later.
 
 ## Content status
@@ -96,7 +105,7 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
   - Offers: private 1-to-1 at villas, hotels or the gym; fight camps; online coaching.
   - Partners: hotel and villa partnerships, team sessions, brand and creator collaborations.
   - Live fight commentary and streams.
-- **Missing:** logo, Calendly link, prices, a domain, privacy page text, timeline facts (years, places, moments), the Instagram handle and the stream link.
+- **Missing:** logo, session types and durations, CJ's weekly availability, prices, a domain, privacy page text, timeline facts (years, places, moments), the Instagram handle and the stream link.
 - Don't invent facts about CJ, such as fight records, titles, gyms, prices or testimonials. Use clearly marked placeholders (`TODO:`) until real content is supplied.
 - Copy is in English. Keep in mind that Spanish could be added later, after the Marbella move.
 

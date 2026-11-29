@@ -1,0 +1,139 @@
+import uuid
+from datetime import timedelta
+
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, RangeOperators
+from django.db import models
+from django.db.models import F, Func, Q
+
+
+class TsTzRange(Func):
+    """Postgres tstzrange(start, end, '[)'): a time span that includes its start but not its end."""
+
+    function = "TSTZRANGE"
+    output_field = DateTimeRangeField()
+
+
+class SessionType(models.Model):
+    """A kind of session a visitor can book, e.g. a 60-minute private session."""
+
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(unique=True, help_text="Used in links and by the website, e.g. private-60.")
+    description = models.TextField(blank=True)
+    duration_minutes = models.PositiveSmallIntegerField(default=60)
+    buffer_minutes = models.PositiveSmallIntegerField(
+        default=15, help_text="Time kept free after each session (travel between villas, reset)."
+    )
+    price = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True,
+        help_text="Display only for now. No online payment yet.",
+    )
+    is_active = models.BooleanField(default=True, help_text="Untick to hide it from the booking page.")
+    order = models.PositiveSmallIntegerField(default=0, help_text="Lower numbers are listed first.")
+
+    class Meta:
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.duration_minutes} min)"
+
+
+class WeeklyHours(models.Model):
+    """When CJ takes bookings in a normal week. Add several rows for split days (e.g. 7–11 and 16–20)."""
+
+    class Weekday(models.IntegerChoices):
+        MONDAY = 0
+        TUESDAY = 1
+        WEDNESDAY = 2
+        THURSDAY = 3
+        FRIDAY = 4
+        SATURDAY = 5
+        SUNDAY = 6
+
+    weekday = models.PositiveSmallIntegerField(choices=Weekday.choices)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+
+    class Meta:
+        ordering = ["weekday", "start_time"]
+        verbose_name = "weekly hours"
+        verbose_name_plural = "weekly hours"
+        constraints = [
+            models.CheckConstraint(condition=Q(end_time__gt=F("start_time")), name="weekly_hours_end_after_start"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_weekday_display()} {self.start_time:%H:%M}–{self.end_time:%H:%M}"
+
+
+class TimeOff(models.Model):
+    """Blocked time: holidays, fights to commentate, appointments. No slots are offered inside it."""
+
+    start = models.DateTimeField()
+    end = models.DateTimeField()
+    note = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        ordering = ["start"]
+        verbose_name = "time off"
+        verbose_name_plural = "time off"
+        constraints = [
+            models.CheckConstraint(condition=Q(end__gt=F("start")), name="time_off_end_after_start"),
+        ]
+
+    def __str__(self):
+        return self.note or f"Time off from {self.start:%Y-%m-%d %H:%M}"
+
+
+class Booking(models.Model):
+    class Status(models.TextChoices):
+        CONFIRMED = "confirmed", "Confirmed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    class Location(models.TextChoices):
+        GYM = "gym", "At the gym"
+        VILLA = "villa", "At my villa"
+        HOTEL = "hotel", "At my hotel"
+        ONLINE = "online", "Online"
+
+    session_type = models.ForeignKey(SessionType, on_delete=models.PROTECT, related_name="bookings")
+    start = models.DateTimeField(db_index=True)
+    end = models.DateTimeField(editable=False)
+    # end + the session type's buffer. Two confirmed bookings may never overlap on [start, blocked_until).
+    blocked_until = models.DateTimeField(editable=False)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.CONFIRMED)
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    contact = models.CharField(max_length=120, blank=True, help_text="Phone or Instagram handle.")
+    location = models.CharField(max_length=10, choices=Location.choices, default=Location.GYM)
+    address = models.CharField(max_length=200, blank=True, help_text="Villa or hotel address, if not at the gym.")
+    notes = models.TextField(blank=True, help_text="Goals, experience, injuries: anything CJ should know.")
+    ref_code = models.CharField(max_length=24, blank=True, help_text="Partner referral code (?ref=… links).")
+
+    consent_at = models.DateTimeField(help_text="When the visitor agreed to the privacy policy.")
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, help_text="Secret for manage/cancel links.")
+    created_at = models.DateTimeField(auto_now_add=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["start"]
+        constraints = [
+            # The database itself refuses overlapping confirmed bookings, even if two requests
+            # for the same slot arrive at the same moment.
+            ExclusionConstraint(
+                name="no_overlapping_confirmed_bookings",
+                expressions=[(TsTzRange("start", "blocked_until", RangeBoundary()), RangeOperators.OVERLAPS)],
+                condition=Q(status="confirmed"),
+            ),
+            models.CheckConstraint(condition=Q(end__gt=F("start")), name="booking_end_after_start"),
+        ]
+
+    def save(self, *args, **kwargs):
+        st = self.session_type
+        self.end = self.start + timedelta(minutes=st.duration_minutes)
+        self.blocked_until = self.end + timedelta(minutes=st.buffer_minutes)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name}, {self.start:%Y-%m-%d %H:%M}"
