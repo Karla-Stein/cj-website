@@ -42,3 +42,26 @@ Emails print in the terminal running `runserver`.
 - **Weekly hours:** one row per window, e.g. Monday 07:00–12:00 and Monday 16:00–20:00.
 - **Time off:** holidays, fight nights, anything that blocks slots.
 - **Bookings:** search, filter, edit, or cancel (action in the list).
+
+## Deploy (Railway + Neon)
+
+Railway's service **Settings** (set in the dashboard; Railway no longer reads `railway.json` for new services):
+
+| Section | Setting | Value |
+|---|---|---|
+| Source | Root Directory | `/backend` |
+| Source | Watch Paths | `/backend/**` |
+| Build | Custom Build Command | `python manage.py collectstatic --noinput` |
+| Deploy | Pre-deploy Command | `python manage.py migrate --noinput` |
+| Deploy | Custom Start Command | `gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --access-logfile -` |
+| Deploy | Healthcheck Path | `/health/` |
+| Networking | Public domain | Generate Domain |
+
+**Variables:** `DATABASE_URL` (Neon, direct connection), `DJANGO_SECRET_KEY`, `CORS_ALLOWED_ORIGINS`
+(the Netlify site), `BOOKING_NOTIFY_EMAIL`, `BOOKING_TIMEZONE`. Railway provides `RAILWAY_PUBLIC_DOMAIN`,
+which the settings use for `ALLOWED_HOSTS` and the admin's CSRF origin.
+
+**Website:** Netlify environment variable `VITE_API_URL=https://<railway domain>`.
+
+**Admin user on the live database** (run locally):
+`DATABASE_URL='postgresql://…' .venv/bin/python manage.py createsuperuser`
