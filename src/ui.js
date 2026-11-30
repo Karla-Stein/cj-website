@@ -27,12 +27,24 @@ export function initReveals() {
   els.forEach((el) => io.observe(el));
 }
 
+// The Goals box asks for what CJ needs to know for each kind of enquiry.
+const GOALS_HINTS = {
+  'Fight prep & cornering': 'Fight date, discipline (MMA, boxing, BKFC), weight class, where the event is…',
+};
+
 export function initInterestLinks(select = document.querySelector('#f-interest')) {
   if (!select) return;
+  const goals = document.querySelector('#f-goals');
+  const defaultHint = goals?.placeholder || '';
+  const updateHint = () => {
+    if (goals) goals.placeholder = GOALS_HINTS[select.value] || defaultHint;
+  };
+  select.addEventListener('change', updateHint);
   for (const link of document.querySelectorAll('[data-interest]')) {
     link.addEventListener('click', () => {
       const value = link.dataset.interest;
       if ([...select.options].some((o) => o.value === value)) select.value = value;
+      updateHint();
     });
   }
 }

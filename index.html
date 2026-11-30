@@ -118,7 +118,7 @@
           <p class="eyebrow reveal">Ways to train</p>
           <h2 class="section-title reveal" id="train-title">Pick your<br />corner.</h2>
 
-          <div class="cards">
+          <div class="cards cards--four">
             <article class="card glass reveal">
               <span class="card__num">01</span>
               <h3 class="card__title">Private training</h3>
@@ -153,8 +153,22 @@
                 <li>TODO: programme / feedback</li>
                 <li>TODO: check-ins</li>
               </ul>
-              <!-- TODO: switch to data-book if online sessions are bookable in Calendly -->
-              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Online coaching">Ask about online</a>
+              <!-- A single online session is bookable; ongoing coaching programmes are an enquiry -->
+              <a class="btn btn--block" data-book="online" href="#book" aria-label="Book an online session">Book a Session</a>
+              <a class="text-link card__alt" href="#waitlist" data-interest="Online coaching">Ask about coaching programmes</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="card__num">04</span>
+              <h3 class="card__title">In your corner</h3>
+              <p>Got a fight coming up? CJ gets you fight ready and corners you on the night.</p>
+              <ul class="slash-list">
+                <li>MMA, boxing and bare-knuckle (BKFC)</li>
+                <li>All levels, first fight to pro</li>
+                <li>Prep built around your fight date</li>
+                <li>Travels to your event</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight prep &amp; cornering">Get fight ready</a>
             </article>
           </div>
         </div>
@@ -338,6 +352,7 @@
                 <option>Private training in Marbella</option>
                 <option>Fight camp</option>
                 <option>Online coaching</option>
+                <option>Fight prep &amp; cornering</option>
                 <option>Team session</option>
                 <option>Hotel or villa partnership</option>
                 <option>Brand or creator collaboration</option>

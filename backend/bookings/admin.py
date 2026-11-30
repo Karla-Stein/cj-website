@@ -46,11 +46,12 @@ class SessionTypeAdmin(admin.ModelAdmin):
         "duration_minutes",
         "buffer_minutes",
         "price",
-        "is_online",
+        "place",
         "is_active",
         "order",
     ]
     list_editable = ["is_active", "order"]
+    list_filter = ["place", "is_active"]
     prepopulated_fields = {"slug": ["name"]}
 
 

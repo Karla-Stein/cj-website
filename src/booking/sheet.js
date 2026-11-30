@@ -2,7 +2,7 @@
 // Loaded on demand by src/booking.js the first time someone taps Book a Session.
 // Full screen on phones, a centred panel on desktop. Uses <dialog> for focus trapping and Escape.
 import { ApiError, createBooking, getSessionTypes } from './api.js';
-import { SlotPicker, durationLabel, esc, icsHref } from './picker.js';
+import { SlotPicker, durationLabel, esc, icsHref, placeLabel } from './picker.js';
 import { currentRef } from '../waitlist.js';
 
 let dialog;
@@ -13,7 +13,10 @@ let state;
 let pushedHistory = false;
 let closingFromPopstate = false;
 
-const online = () => Boolean(state.type?.is_online);
+// Where the chosen session happens: 'gym', 'away' (client's villa or hotel) or 'online'.
+const place = () => state.type?.place || 'gym';
+const away = () => place() === 'away';
+const AWAY_LOCATIONS = ['villa', 'hotel'];
 
 // ---------- Shell ----------
 function build() {
@@ -96,7 +99,9 @@ async function start() {
     return showError(err.message, start);
   }
   if (!state.types.length) return showError('No sessions can be booked right now. Please check back soon.', start);
-  const preset = state.types.find((t) => t.slug === state.preselect);
+  // A button can preselect a session type by slug, or by place (e.g. data-book="online").
+  const byPlace = state.types.filter((t) => t.place === state.preselect);
+  const preset = state.types.find((t) => t.slug === state.preselect) || (byPlace.length === 1 ? byPlace[0] : null);
   if (preset || state.types.length === 1) return pickTime(preset || state.types[0]);
   pickSession();
 }
@@ -111,7 +116,7 @@ function pickSession() {
           (t) => `
         <button class="pick" type="button" data-slug="${esc(t.slug)}">
           <span class="pick__name">${esc(t.name)}</span>
-          <span class="pick__meta">${esc(durationLabel(t))}</span>
+          <span class="pick__meta">${esc(durationLabel(t))} · ${esc(placeLabel(t))}</span>
           ${t.description ? `<span class="pick__desc">${esc(t.description)}</span>` : ''}
         </button>`,
         )
@@ -163,6 +168,7 @@ function details(startIso) {
   const multi = state.types.length > 1;
   setStep(multi ? 'Step 3 of 3' : 'Step 2 of 2', () => pickTime(state.type));
   const f = state.form;
+  if (away() && !AWAY_LOCATIONS.includes(f.location)) f.location = 'villa';
   const loc = (value, label) =>
     `<label class="choice"><input type="radio" name="location" value="${value}" ${f.location === value ? 'checked' : ''} /> <span>${label}</span></label>`;
 
@@ -170,7 +176,7 @@ function details(startIso) {
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">Your details.</h2>
     <div class="summary">
       <p class="summary__when">${esc(state.picker.longDate(startIso))}, ${state.picker.timeOf(startIso)}</p>
-      <p class="summary__what">${esc(state.type.name)} · ${esc(durationLabel(state.type))}</p>
+      <p class="summary__what">${esc(state.type.name)} · ${esc(durationLabel(state.type))} · ${esc(placeLabel(state.type))}</p>
       <button class="text-link" type="button" data-change>Change</button>
     </div>
     <form class="form sheet__form" novalidate>
@@ -187,16 +193,16 @@ function details(startIso) {
         <input id="b-contact" name="contact" type="text" autocomplete="tel" value="${esc(f.contact)}" />
       </div>
       ${
-        online()
-          ? ''
-          : `<fieldset class="field field--choice">
-        <legend>Where</legend>
-        ${loc('gym', 'Gym')}${loc('villa', 'My villa')}${loc('hotel', 'My hotel')}
+        away()
+          ? `<fieldset class="field field--choice">
+        <legend>Where are you staying?</legend>
+        ${loc('villa', 'My villa')}${loc('hotel', 'My hotel')}
       </fieldset>
-      <div class="field" data-address-field ${f.location === 'gym' ? 'hidden' : ''}>
-        <label for="b-address">Villa or hotel</label>
+      <div class="field">
+        <label for="b-address">Name and address of the villa or hotel</label>
         <input id="b-address" name="address" type="text" autocomplete="street-address" value="${esc(f.address)}" />
       </div>`
+          : ''
       }
       <div class="field">
         <label for="b-notes">Anything CJ should know? <span>(optional)</span></label>
@@ -215,10 +221,7 @@ function details(startIso) {
   const form = body.querySelector('form');
   body.querySelector('[data-change]').addEventListener('click', () => pickTime(state.type));
   form.addEventListener('input', () => remember(form));
-  form.addEventListener('change', (e) => {
-    remember(form);
-    if (e.target.name === 'location') form.querySelector('[data-address-field]').hidden = e.target.value === 'gym';
-  });
+  form.addEventListener('change', () => remember(form));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     submit(form);
@@ -265,7 +268,7 @@ function validate(form) {
   const d = state.form;
   if (!d.name?.trim()) errors.name = [{ message: 'Please add your name.' }];
   if (!/^\S+@\S+\.\S+$/.test(d.email || '')) errors.email = [{ message: 'Please add a valid email.' }];
-  if (!online() && d.location !== 'gym' && !d.address?.trim()) errors.address = [{ message: 'Tell us the villa or hotel.' }];
+  if (away() && !d.address?.trim()) errors.address = [{ message: 'Tell us the villa or hotel.' }];
   if (!d.consent) errors.consent = [{ message: 'Please agree to the privacy notice.' }];
   showFieldErrors(form, errors);
   return !Object.keys(errors).length;
@@ -287,8 +290,8 @@ async function submit(form) {
       name: d.name.trim(),
       email: d.email.trim(),
       contact: d.contact?.trim() || '',
-      location: online() ? 'online' : d.location,
-      address: online() || d.location === 'gym' ? '' : d.address.trim(),
+      location: away() ? (AWAY_LOCATIONS.includes(d.location) ? d.location : 'villa') : place(),
+      address: away() ? d.address.trim() : '',
       notes: d.notes?.trim() || '',
       ref: currentRef(),
       consent: true,

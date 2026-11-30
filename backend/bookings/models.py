@@ -111,7 +111,16 @@ class BookingRules(models.Model):
 
 
 class SessionType(models.Model):
-    """A kind of session a visitor can book, e.g. a 60-min private session."""
+    """A kind of session a visitor can book, e.g. a 60-min private session.
+
+    Each type happens in one kind of place, so it can have its own travel
+    buffer and the booking page only asks what's relevant.
+    """
+
+    class Place(models.TextChoices):
+        GYM = "gym", "At the gym"
+        AWAY = "away", "At the client's villa or hotel"
+        ONLINE = "online", "Online"
 
     name = models.CharField(max_length=80)
     slug = models.SlugField(
@@ -133,8 +142,14 @@ class SessionType(models.Model):
         blank=True,
         help_text="Display only for now. No online payment yet.",
     )
-    is_online = models.BooleanField(
-        default=False, help_text="Online session: no gym/villa/hotel question."
+    place = models.CharField(
+        max_length=10,
+        choices=Place.choices,
+        default=Place.GYM,
+        help_text=(
+            "Where it happens. Villa/hotel sessions ask for the address; give "
+            "them a longer buffer for travel."
+        ),
     )
     is_active = models.BooleanField(
         default=True, help_text="Untick to hide it from the booking page."

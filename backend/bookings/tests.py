@@ -43,9 +43,18 @@ class StartingDataTests(TestCase):
             )
         )
         self.assertEqual(active, ["private-training"])
-        self.assertTrue(
-            SessionType.objects.get(slug="online-coaching").is_online
+        places = dict(SessionType.objects.values_list("slug", "place"))
+        self.assertEqual(places["private-training"], "gym")
+        self.assertEqual(places["online-coaching"], "online")
+
+    def test_villa_hotel_placeholder_added_inactive(self):
+        # Migration 0007: a villa/hotel type to fill in; online already exists
+        away = SessionType.objects.get(place="away")
+        self.assertEqual(
+            (away.slug, away.is_active, away.buffer_minutes),
+            ("private-villa-hotel", False, 45),
         )
+        self.assertEqual(SessionType.objects.filter(place="online").count(), 1)
 
     def test_ten_hours_every_day(self):
         hours = WeeklyHours.objects.order_by("weekday")
@@ -238,10 +247,51 @@ class ApiTests(BookingTestCase):
         self.assertEqual(res.status_code, 400)
         self.assertIn("consent", res.json()["fields"])
 
-    def test_villa_needs_address(self):
-        res = self.post(location="villa")
-        self.assertEqual(res.status_code, 400)
+    def away_type(self):
+        return SessionType.objects.create(
+            name="Villa",
+            slug="private-away",
+            place="away",
+            duration_minutes=60,
+            buffer_minutes=45,
+        )
+
+    def test_gym_session_is_always_at_the_gym(self):
+        res = self.post(location="villa", address="Villa Sol")
+        self.assertEqual(res.status_code, 201, res.content)
+        b = Booking.objects.get()
+        self.assertEqual((b.location, b.address), ("gym", ""))
+
+    def test_villa_hotel_session_needs_villa_or_hotel_and_address(self):
+        self.away_type()
+        for location in ("gym", "online"):
+            res = self.post(session_type="private-away", location=location)
+            self.assertIn("location", res.json()["fields"])
+        res = self.post(session_type="private-away", location="villa")
         self.assertIn("address", res.json()["fields"])
+        res = self.post(
+            session_type="private-away", location="hotel", address="Hotel Mar"
+        )
+        self.assertEqual(res.status_code, 201, res.content)
+        b = Booking.objects.get()
+        self.assertEqual((b.location, b.address), ("hotel", "Hotel Mar"))
+
+    def test_villa_hotel_buffer_blocks_travel_time(self):
+        self.away_type()
+        res = self.post(
+            session_type="private-away", location="villa", address="Villa Sol"
+        )
+        self.assertEqual(res.status_code, 201, res.content)
+        # 9:00–10:00 + 45 min travel: the gym slots at 10:00 and 10:30 are gone
+        self.assertEqual(self.slots(), [at(self.day, 11)])
+
+    def test_session_types_api_reports_place(self):
+        self.away_type()
+        types = self.client.get("/api/session-types/").json()["session_types"]
+        self.assertEqual(
+            {t["slug"]: t["place"] for t in types},
+            {"private-60": "gym", "private-away": "away"},
+        )
 
     def test_honeypot_blocks_bots(self):
         self.assertEqual(self.post(website="spam").status_code, 400)
@@ -258,16 +308,13 @@ class ApiTests(BookingTestCase):
             slug="online-45",
             duration_minutes=45,
             buffer_minutes=0,
-            is_online=True,
+            place="online",
         )
         res = self.post(
             session_type="online-45", location="villa"
         )  # no address needed
         self.assertEqual(res.status_code, 201, res.content)
         self.assertEqual(Booking.objects.get().location, "online")
-
-    def test_in_person_session_cannot_pick_online(self):
-        self.assertEqual(self.post(location="online").status_code, 400)
 
     def test_referral_code_uppercased(self):
         self.post(ref="hotelmar")

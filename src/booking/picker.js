@@ -8,6 +8,10 @@ const MAX_EMPTY_FETCHES = 4; // look up to ~8 weeks ahead for the first free day
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// Where a session type happens (SessionType.place in the backend), in the visitor's words.
+const PLACE_LABELS = { gym: 'At the gym', away: 'At your villa or hotel', online: 'Online' };
+export const placeLabel = (st) => PLACE_LABELS[st.place] || '';
+
 export const durationLabel = (st) => `${st.duration_minutes} min${st.price ? ` · €${Number(st.price).toFixed(0)}` : ''}`;
 
 // A calendar date "YYYY-MM-DD" (already in CJ's zone): format in UTC so it never shifts.

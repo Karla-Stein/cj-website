@@ -26,7 +26,9 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button, a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the solid "CJ." mark with a liquid ripple on hover or touch (WebGL, lazy-loaded).
 2. **Sticky nav:** wordmark plus a compact Book a Session button.
 3. **About CJ:** real bio, a stats grid and real photos.
-4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027) and online coaching. Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.
+4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027), online coaching, and "In your corner" (fight prep and cornering). Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.
+   - **Bookable instantly** (session types in the admin, each with a place): private at the gym, private at the client's villa or hotel (longer travel buffer), a single online session.
+   - **Enquiry only:** fight camps, online coaching programmes, fight prep and cornering, team sessions, partnerships, collaborations, commentary.
 5. **Partners / work with CJ:** hotel and villa partnerships, team sessions for offsites and retreats, and brand or creator collaborations. Each one leads to the waitlist form with the interest pre-selected.
 6. **Commentary & streams:** CJ calls fights live and streams breakdowns, and is available for events.
 7. **Short story timeline:** 3–4 stops, lighter than the reference (no tripled images, no 6+ screens of scroll-jacking), placed below the offers. Every stop is `TODO:` until CJ supplies real years, places and moments.
@@ -102,12 +104,12 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
 
 - **Have:** photos and video of CJ, bio and story text. These still need to be added to the project.
 - **Confirmed real (OK to use):**
-  - Offers: private 1-to-1 at villas, hotels or the gym; fight camps; online coaching.
+  - Offers: private 1-to-1 at villas, hotels or the gym; fight camps; online coaching; fight prep and cornering (MMA, boxing and bare-knuckle/BKFC; all levels; travels to events, terms on request; flexible prep).
   - Partners: hotel and villa partnerships, team sessions, brand and creator collaborations.
   - Live fight commentary and streams.
 - **Drafted, need CJ's details and a legal check before launch:** `privacy.html` and `booking-policy.html` (late cancellations and no-shows charged in full; bookings deleted 2 years after the session). Keep them in sync with what the code does.
 - **Socials (confirmed):** Instagram https://www.instagram.com/c_j_meeks/, YouTube https://www.youtube.com/@C_J_Meeks (also used for "Watch the streams"; confirm streams live there), TikTok https://www.tiktok.com/@c_j_meeks.
-- **Missing:** logo, session types and durations, CJ's weekly availability, prices, a domain, CJ's legal name/address/contact email for the legal pages, timeline facts (years, places, moments).
+- **Missing:** logo, durations, travel buffers and prices per session type (villa/hotel and online types exist in the admin as inactive placeholders), CJ's weekly availability, prices, a domain, CJ's legal name/address/contact email for the legal pages, timeline facts (years, places, moments).
 - Don't invent facts about CJ, such as fight records, titles, gyms, prices or testimonials. Use clearly marked placeholders (`TODO:`) until real content is supplied.
 - Copy is in English. Keep in mind that Spanish could be added later, after the Marbella move.
 
