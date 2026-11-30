@@ -18,7 +18,7 @@ _loop = None
 
 def when_ready(server):
     global _loop
-    if os.environ.get("REMINDER_CHECK_MINUTES", "10") == "0":
+    if os.environ.get("REMINDER_CHECK_MINUTES", "60") == "0":
         server.log.info("Reminder loop off (REMINDER_CHECK_MINUTES=0)")
         return
     _loop = subprocess.Popen([sys.executable, "manage.py", "reminder_loop"])

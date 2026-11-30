@@ -116,8 +116,10 @@ DATABASES = {
     "default": dj_database_url.config(
         # local Postgres.app, current macOS user
         default="postgres:///cj_booking",
-        conn_max_age=60,
-        conn_health_checks=True,
+        # Close the connection after each request: an idle open connection
+        # could keep Neon's compute awake (it's billed while awake). New
+        # connections cost a few hundredths of a second, fine at our traffic.
+        conn_max_age=0,
     )
 }
 

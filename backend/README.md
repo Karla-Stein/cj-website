@@ -105,5 +105,5 @@ after the reminder point are skipped (their confirmation already states the dead
 Confirmations for bookings made after the deadline say that online changes are no longer possible.
 
 No extra Railway service: `gunicorn.conf.py` (read automatically by gunicorn) starts `manage.py reminder_loop`
-next to the web server, which checks every `REMINDER_CHECK_MINUTES` (default 10; `0` turns the loop off).
+next to the web server, which checks every `REMINDER_CHECK_MINUTES` (default 60, to keep Neon's free compute low; `0` turns the loop off).
 Locally (runserver), send due reminders by hand: `.venv/bin/python manage.py send_reminders`.
