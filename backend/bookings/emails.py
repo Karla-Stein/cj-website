@@ -3,7 +3,7 @@
 import logging
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.utils import timezone
 
 log = logging.getLogger(__name__)
@@ -34,9 +34,13 @@ def send_booking_emails(booking):
         f"Need to change something? Just reply to this email.\n\n"
         f"See you there,\nCJ"
     )
-    alerts = [(f"Your session with CJ: {timezone.localtime(booking.start):%a %-d %b, %H:%M}", client_body, [booking.email])]
-
     notify = settings.BOOKING["NOTIFY_EMAIL"]
+    # (subject, body, to, reply_to): the client's replies go to CJ; CJ's replies go to the client.
+    alerts = [(
+        f"Your session with CJ: {timezone.localtime(booking.start):%a %-d %b, %H:%M}",
+        client_body, [booking.email], [notify] if notify else [],
+    )]
+
     if notify:
         cj_body = (
             f"New booking\n\n"
@@ -46,10 +50,13 @@ def send_booking_emails(booking):
             f"Name: {booking.name}\nEmail: {booking.email}\nContact: {booking.contact or '-'}\n"
             f"Referral: {booking.ref_code or '-'}\n\nNotes:\n{booking.notes or '-'}\n"
         )
-        alerts.append((f"New booking: {booking.name}, {timezone.localtime(booking.start):%a %-d %b %H:%M}", cj_body, [notify]))
+        alerts.append((
+            f"New booking: {booking.name}, {timezone.localtime(booking.start):%a %-d %b %H:%M}",
+            cj_body, [notify], [booking.email],
+        ))
 
-    for subject, body, to in alerts:
+    for subject, body, to, reply_to in alerts:
         try:
-            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, to)
+            EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, to, reply_to=reply_to).send()
         except Exception:  # noqa: BLE001 — log and carry on; the booking is already saved
             log.exception("Booking email failed (booking %s, to %s)", booking.pk, to)

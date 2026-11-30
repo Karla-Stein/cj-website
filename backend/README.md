@@ -63,3 +63,17 @@ which the settings use for `ALLOWED_HOSTS` and the admin's CSRF origin.
 
 **Admin user on the live database** (run locally):
 `DATABASE_URL='postgresql://…' .venv/bin/python manage.py createsuperuser`
+
+## Email (Resend)
+
+Railway variables:
+
+```
+EMAIL_BACKEND=bookings.email_backends.ResendEmailBackend
+RESEND_API_KEY=re_…                      # Resend → API Keys (sending access)
+DEFAULT_FROM_EMAIL=CJ <bookings@your-domain>   # until a domain is verified: CJ <onboarding@resend.dev>
+```
+
+Without a verified domain, Resend only delivers to the email address of the Resend account itself.
+Check the setup from Railway's Console tab: `python manage.py sendtestemail you@example.com`.
+Clients' replies to their confirmation go to `BOOKING_NOTIFY_EMAIL`; CJ's replies to an alert go to the client.

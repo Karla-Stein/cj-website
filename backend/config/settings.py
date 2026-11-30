@@ -128,8 +128,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 CORS_URLS_REGEX = r"^/api/.*$"
 
-# Email: printed to the terminal locally; SMTP (e.g. Resend) in production.
+# Email: printed to the terminal locally. In production: EMAIL_BACKEND=bookings.email_backends.ResendEmailBackend
+# with RESEND_API_KEY (Resend's HTTPS API; no SMTP needed). Plain SMTP settings below still work too.
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+EMAIL_TIMEOUT = 10  # seconds; a slow email service must never hang a booking
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")

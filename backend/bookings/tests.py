@@ -141,6 +141,12 @@ class ApiTests(BookingTestCase):
         self.assertEqual((b.start, b.end, b.status), (at(self.day, 9), at(self.day, 10), "confirmed"))
         self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["ana@example.com", "cj@example.com"])
 
+    def test_replies_go_to_the_other_side(self):
+        self.post()
+        by_to = {m.to[0]: m for m in mail.outbox}
+        self.assertEqual(by_to["ana@example.com"].reply_to, ["cj@example.com"])
+        self.assertEqual(by_to["cj@example.com"].reply_to, ["ana@example.com"])
+
     def test_same_slot_twice_is_rejected(self):
         self.assertEqual(self.post().status_code, 201)
         res = self.post(email="ben@example.com", name="Ben")
@@ -179,3 +185,53 @@ class ApiTests(BookingTestCase):
     def test_referral_code_uppercased(self):
         self.post(ref="hotelmar")
         self.assertEqual(Booking.objects.get().ref_code, "HOTELMAR")
+
+
+class ResendBackendTests(TestCase):
+    """The Resend backend posts the right JSON and never lets a failure break a booking."""
+
+    def send(self, **settings_overrides):
+        from unittest import mock
+
+        from django.core.mail import EmailMessage
+
+        captured = {}
+
+        class FakeResponse:
+            def read(self):
+                return b'{"id": "x"}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(request, timeout):
+            captured["url"] = request.full_url
+            captured["auth"] = request.get_header("Authorization")
+            captured["body"] = json.loads(request.data)
+            return FakeResponse()
+
+        with self.settings(EMAIL_BACKEND="bookings.email_backends.ResendEmailBackend", RESEND_API_KEY="re_test",
+                           DEFAULT_FROM_EMAIL="CJ <bookings@example.com>", **settings_overrides), \
+                mock.patch("bookings.email_backends.urllib.request.urlopen", fake_urlopen):
+            n = EmailMessage("Hi", "Body", None, ["ana@example.com"], reply_to=["cj@example.com"]).send()
+        return n, captured
+
+    def test_posts_json_to_resend(self):
+        n, c = self.send()
+        self.assertEqual(n, 1)
+        self.assertEqual(c["url"], "https://api.resend.com/emails")
+        self.assertEqual(c["auth"], "Bearer re_test")
+        self.assertEqual(c["body"], {
+            "from": "CJ <bookings@example.com>", "to": ["ana@example.com"], "subject": "Hi", "text": "Body",
+            "reply_to": ["cj@example.com"],
+        })
+
+    def test_missing_key_raises(self):
+        from django.core.mail import EmailMessage
+
+        with self.settings(EMAIL_BACKEND="bookings.email_backends.ResendEmailBackend", RESEND_API_KEY=""):
+            with self.assertRaises(RuntimeError):
+                EmailMessage("Hi", "Body", "a@example.com", ["b@example.com"]).send()
