@@ -21,7 +21,22 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const getSessionTypes = () => request('/api/session-types/').then((d) => d.session_types);
+// Kept for the page's lifetime: fetched early by warmUp() so the sheet opens instantly.
+let sessionTypes = null;
+export const getSessionTypes = () => {
+  sessionTypes ??= request('/api/session-types/')
+    .then((d) => d.session_types)
+    .catch((err) => {
+      sessionTypes = null; // let the sheet try again
+      throw err;
+    });
+  return sessionTypes;
+};
+
+// Wakes the database (Neon sleeps when idle) while the visitor is still reading,
+// so the booking sheet's first steps don't wait for it. Errors are ignored here;
+// the sheet retries and explains if the API is really down.
+export const warmUp = () => getSessionTypes().catch(() => {});
 
 // ignore: a booking token whose own time shouldn't count as busy (when moving that booking).
 export const getSlots = (type, from, days = 14, ignore = '') =>

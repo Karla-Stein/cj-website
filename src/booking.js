@@ -80,5 +80,14 @@ export function bindBookingButtons(root = document) {
   }
 
   // Arriving on a #book link opens the sheet.
-  if (useSheet() && location.hash === '#book') openBooking();
+  if (useSheet() && location.hash === '#book') return openBooking();
+
+  // Otherwise warm up the booking API once the page has loaded and the phone is idle,
+  // so it never competes with the first screen.
+  if (useSheet()) {
+    const warm = () => import('./booking/api.js').then((m) => m.warmUp()).catch(() => {});
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 1500));
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+  }
 }
