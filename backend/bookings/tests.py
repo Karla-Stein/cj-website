@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from .models import Booking, SessionType, TimeOff, WeeklyHours
+from .models import Booking, BookingRules, SessionType, TimeOff, WeeklyHours
 from .slots import available_slots, is_available
 
 BOOKING_RULES = {"NOTIFY_EMAIL": "cj@example.com", "MIN_NOTICE_HOURS": 12, "HORIZON_DAYS": 60, "SLOT_STEP_MINUTES": 30, "CHANGE_NOTICE_HOURS": 24}
@@ -332,3 +332,39 @@ class SlotsIgnoreTests(BookingTestCase):
         self.assertEqual(len(moving), 5)  # all of 9:00–11:00 again
         bad = self.client.get("/api/slots/", {**params, "booking": "not-a-uuid"})
         self.assertEqual(bad.status_code, 200)
+
+
+@override_settings(BOOKING=BOOKING_RULES)
+class BookingRulesTests(BookingTestCase):
+    def test_starts_from_settings(self):
+        r = BookingRules.load()
+        self.assertEqual((r.min_notice_hours, r.horizon_days, r.slot_step_minutes, r.change_notice_hours), (12, 60, 30, 24))
+
+    def test_admin_changes_apply_straight_away(self):
+        r = BookingRules.load()
+        r.slot_step_minutes = 60
+        r.change_notice_hours = 48
+        r.save()
+        self.assertEqual(self.slots(), [at(self.day, 9), at(self.day, 10), at(self.day, 11)])  # hourly now
+        b = self.book(at(self.day, 9))
+        self.assertEqual(b.change_deadline, at(self.day, 9) - timedelta(hours=48))
+
+    def test_only_ever_one_row(self):
+        BookingRules.load()
+        BookingRules(min_notice_hours=1, horizon_days=1, slot_step_minutes=15, change_notice_hours=1).save()
+        self.assertEqual(BookingRules.objects.count(), 1)
+        self.assertEqual(BookingRules.load().slot_step_minutes, 15)
+
+    def test_admin_page(self):
+        from django.contrib.auth.models import User
+
+        User.objects.create_superuser("cj", "cj@example.com", "pw-for-tests-only")
+        self.client.login(username="cj", password="pw-for-tests-only")
+        res = self.client.get("/admin/bookings/bookingrules/")
+        self.assertRedirects(res, "/admin/bookings/bookingrules/1/change/")
+        self.assertEqual(self.client.get("/admin/bookings/bookingrules/add/").status_code, 403)
+        res = self.client.post("/admin/bookings/bookingrules/1/change/", {
+            "min_notice_hours": 6, "horizon_days": 30, "slot_step_minutes": 2, "change_notice_hours": 12,
+        })
+        self.assertContains(res, "Ensure this value is greater than or equal to 5")  # validation shown, not saved
+        self.assertEqual(BookingRules.load().slot_step_minutes, 30)

@@ -1,5 +1,7 @@
 """Work out which start times can be booked.
 
+The rules (notice, horizon, step) come from BookingRules, which CJ edits in the admin.
+
 A slot is offered when:
   - it lies inside CJ's weekly hours (the whole session must fit, the buffer may run past the end),
   - it starts at least MIN_NOTICE_HOURS from now and within HORIZON_DAYS,
@@ -12,18 +14,17 @@ Start times sit on a grid of SLOT_STEP_MINUTES from the start of each window.
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from django.conf import settings
 from django.utils import timezone
 
-from .models import Booking, SessionType, TimeOff, WeeklyHours
+from .models import Booking, BookingRules, SessionType, TimeOff, WeeklyHours
 
 
 def _rules():
-    b = settings.BOOKING
+    r = BookingRules.load()  # edited by CJ in the admin
     return (
-        timedelta(hours=b["MIN_NOTICE_HOURS"]),
-        timedelta(days=b["HORIZON_DAYS"]),
-        timedelta(minutes=b["SLOT_STEP_MINUTES"]),
+        timedelta(hours=r.min_notice_hours),
+        timedelta(days=r.horizon_days),
+        timedelta(minutes=r.slot_step_minutes),
     )
 
 

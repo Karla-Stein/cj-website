@@ -43,6 +43,8 @@ Emails print in the terminal running `runserver`.
 
 ## Admin: what CJ sets up
 
+- **Booking rules:** minimum notice, how far ahead people can book, start-time step, and how late clients
+  can move or cancel online. Changes apply straight away. (The `BOOKING_*` variables only set the starting values.)
 - **Session types:** name, duration, buffer after (travel/reset), optional price (display only).
 - **Weekly hours:** one row per window, e.g. Monday 07:00–12:00 and Monday 16:00–20:00.
 - **Time off:** holidays, fight nights, anything that blocks slots.
@@ -62,7 +64,7 @@ Railway's service **Settings** (set in the dashboard; Railway no longer reads `r
 
 **Variables:** `DATABASE_URL` (Neon, direct connection), `DJANGO_SECRET_KEY`, `CORS_ALLOWED_ORIGINS`
 (the Netlify site), `BOOKING_NOTIFY_EMAIL`, `BOOKING_TIMEZONE`, `SITE_URL` (the website's address, used for
-"manage your booking" links in emails), optionally `BOOKING_CHANGE_NOTICE_HOURS` (default 24). Railway provides `RAILWAY_PUBLIC_DOMAIN`,
+"manage your booking" links in emails). Booking rules (notice, horizon, step, change deadline) are edited in the admin. Railway provides `RAILWAY_PUBLIC_DOMAIN`,
 which the settings use for `ALLOWED_HOSTS` and the admin's CSRF origin.
 
 **Website:** Netlify environment variable `VITE_API_URL=https://<railway domain>`.

@@ -140,7 +140,8 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CJ <bookings@localhost>")
 
-# Booking rules
+# Booking rules. NOTIFY_EMAIL lives here; the other four are only the *starting* values for the
+# "Booking rules" page in the admin (bookings.models.BookingRules), which CJ edits from then on.
 BOOKING = {
     "NOTIFY_EMAIL": os.environ.get("BOOKING_NOTIFY_EMAIL", ""),  # CJ's inbox for new-booking alerts
     "MIN_NOTICE_HOURS": int(os.environ.get("BOOKING_MIN_NOTICE_HOURS", "12")),

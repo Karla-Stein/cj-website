@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, RangeOperators
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Func, Q
 
@@ -12,6 +13,57 @@ class TsTzRange(Func):
 
     function = "TSTZRANGE"
     output_field = DateTimeRangeField()
+
+
+class BookingRules(models.Model):
+    """The booking rules CJ can change in the admin. Always exactly one row (pk=1).
+
+    It's created on first use from settings.BOOKING (Railway variables or defaults); after that, the admin wins.
+    """
+
+    min_notice_hours = models.PositiveSmallIntegerField(
+        "minimum notice (hours)", validators=[MaxValueValidator(24 * 30)],
+        help_text="How soon a new booking can start. 12 = nothing earlier than 12 hours from now.",
+    )
+    horizon_days = models.PositiveSmallIntegerField(
+        "book up to (days ahead)", validators=[MinValueValidator(1), MaxValueValidator(365)],
+        help_text="How far ahead people can book.",
+    )
+    slot_step_minutes = models.PositiveSmallIntegerField(
+        "start times every (minutes)", validators=[MinValueValidator(5), MaxValueValidator(240)],
+        help_text="30 = sessions can start on the hour and half hour.",
+    )
+    change_notice_hours = models.PositiveSmallIntegerField(
+        "online changes until (hours before)", validators=[MaxValueValidator(24 * 30)],
+        help_text="Clients can move or cancel online until this many hours before the session. After that, they reply to their email.",
+    )
+
+    class Meta:
+        verbose_name = "booking rules"
+        verbose_name_plural = "booking rules"
+
+    def __str__(self):
+        return "Booking rules"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # there is only ever one set of rules
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        from django.conf import settings
+
+        b = settings.BOOKING
+        rules, _ = cls.objects.get_or_create(
+            pk=1,
+            defaults={
+                "min_notice_hours": b["MIN_NOTICE_HOURS"],
+                "horizon_days": b["HORIZON_DAYS"],
+                "slot_step_minutes": b["SLOT_STEP_MINUTES"],
+                "change_notice_hours": b["CHANGE_NOTICE_HOURS"],
+            },
+        )
+        return rules
 
 
 class SessionType(models.Model):
@@ -133,9 +185,7 @@ class Booking(models.Model):
     @property
     def change_deadline(self):
         """Until when the client may cancel or move this booking online."""
-        from django.conf import settings
-
-        return self.start - timedelta(hours=settings.BOOKING["CHANGE_NOTICE_HOURS"])
+        return self.start - timedelta(hours=BookingRules.load().change_notice_hours)
 
     def can_change(self, now=None):
         from django.utils import timezone

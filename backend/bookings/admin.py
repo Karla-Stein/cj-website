@@ -7,7 +7,25 @@ from django.utils.html import format_html
 from django.utils import timezone
 
 from .emails import send_cancelled_emails
-from .models import Booking, SessionType, TimeOff, WeeklyHours
+from .models import Booking, BookingRules, SessionType, TimeOff, WeeklyHours
+
+
+@admin.register(BookingRules)
+class BookingRulesAdmin(admin.ModelAdmin):
+    """One page with the booking rules: the list view jumps straight to it; no adding or deleting."""
+
+    fields = ["min_notice_hours", "horizon_days", "slot_step_minutes", "change_notice_hours"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+
+        return redirect("admin:bookings_bookingrules_change", BookingRules.load().pk)
 
 
 @admin.register(SessionType)
