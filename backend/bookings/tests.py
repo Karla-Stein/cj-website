@@ -22,9 +22,26 @@ def at(day, hour, minute=0):
     return datetime.combine(day, time(hour, minute), tzinfo=timezone.get_current_timezone())
 
 
+class StartingDataTests(TestCase):
+    """Migration 0003 fills an empty database with the website's offers and placeholder hours."""
+
+    def test_private_training_bookable_online_coaching_off(self):
+        active = list(SessionType.objects.filter(is_active=True).values_list("slug", flat=True))
+        self.assertEqual(active, ["private-training"])
+        self.assertTrue(SessionType.objects.get(slug="online-coaching").is_online)
+
+    def test_ten_hours_every_day(self):
+        hours = WeeklyHours.objects.order_by("weekday")
+        self.assertEqual([h.weekday for h in hours], list(range(7)))
+        self.assertTrue(all((h.start_time, h.end_time) == (time(8), time(18)) for h in hours))
+
+
 @override_settings(BOOKING=BOOKING_RULES)
 class BookingTestCase(TestCase):
     def setUp(self):
+        # Start from empty tables (migration 0003 adds starting data to every new database).
+        WeeklyHours.objects.all().delete()
+        SessionType.objects.all().delete()
         self.st = SessionType.objects.create(name="Private", slug="private-60", duration_minutes=60, buffer_minutes=30)
         self.day = next_monday()
         WeeklyHours.objects.create(weekday=0, start_time=time(9), end_time=time(12))  # Mondays 9–12
