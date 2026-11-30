@@ -27,6 +27,11 @@ Emails print in the terminal running `runserver`.
 | GET | `/api/session-types/` | Bookable session types |
 | GET | `/api/slots/?type=private-60&from=2026-12-01&days=7` | Free start times by day (max 31 days) |
 | POST | `/api/bookings/` | Book: JSON `session_type, start, name, email, contact, location, address, notes, ref, consent` |
+| GET | `/api/bookings/<token>/` | A booking, for the manage page (`/manage.html#<token>`, linked in every email) |
+| POST | `/api/bookings/<token>/cancel/` | Cancel (until `BOOKING_CHANGE_NOTICE_HOURS` before) |
+| POST | `/api/bookings/<token>/reschedule/` | Move: JSON `{"start": "<ISO>"}`; same session type, same rules as booking |
+
+`/api/slots/` also takes `booking=<token>`, to leave that booking out of the busy times while moving it.
 
 `POST` answers 201 (booked), 400 (form errors in `fields`) or 409 (slot taken).
 
@@ -56,7 +61,8 @@ Railway's service **Settings** (set in the dashboard; Railway no longer reads `r
 | Networking | Public domain | Generate Domain |
 
 **Variables:** `DATABASE_URL` (Neon, direct connection), `DJANGO_SECRET_KEY`, `CORS_ALLOWED_ORIGINS`
-(the Netlify site), `BOOKING_NOTIFY_EMAIL`, `BOOKING_TIMEZONE`. Railway provides `RAILWAY_PUBLIC_DOMAIN`,
+(the Netlify site), `BOOKING_NOTIFY_EMAIL`, `BOOKING_TIMEZONE`, `SITE_URL` (the website's address, used for
+"manage your booking" links in emails), optionally `BOOKING_CHANGE_NOTICE_HOURS` (default 24). Railway provides `RAILWAY_PUBLIC_DOMAIN`,
 which the settings use for `ALLOWED_HOSTS` and the admin's CSRF origin.
 
 **Website:** Netlify environment variable `VITE_API_URL=https://<railway domain>`.

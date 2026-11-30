@@ -10,6 +10,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         privacy: resolve(import.meta.dirname, 'privacy.html'),
         thanks: resolve(import.meta.dirname, 'thanks.html'),
+        manage: resolve(import.meta.dirname, 'manage.html'),
       },
     },
   },

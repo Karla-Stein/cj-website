@@ -31,8 +31,13 @@ def _overlaps(a_start, a_end, b_start, b_end):
     return a_start < b_end and b_start < a_end
 
 
-def available_slots(session_type: SessionType, first_day: date, days: int, now: datetime | None = None):
-    """Return {date: [aware datetimes]} for each day in [first_day, first_day + days)."""
+def available_slots(
+    session_type: SessionType, first_day: date, days: int, now: datetime | None = None, ignore_booking_id=None
+):
+    """Return {date: [aware datetimes]} for each day in [first_day, first_day + days).
+
+    ignore_booking_id: leave this booking out of the busy times (when moving it to a new slot).
+    """
     tz = timezone.get_current_timezone()
     now = now or timezone.now()
     notice, horizon, step = _rules()
@@ -49,7 +54,9 @@ def available_slots(session_type: SessionType, first_day: date, days: int, now: 
     busy = list(
         Booking.objects.filter(
             status=Booking.Status.CONFIRMED, start__lt=range_end, blocked_until__gt=range_start - timedelta(days=1)
-        ).values_list("start", "blocked_until")
+        )
+        .exclude(pk=ignore_booking_id)
+        .values_list("start", "blocked_until")
     )
     off = list(TimeOff.objects.filter(start__lt=range_end, end__gt=range_start).values_list("start", "end"))
 
@@ -72,7 +79,8 @@ def available_slots(session_type: SessionType, first_day: date, days: int, now: 
     return result
 
 
-def is_available(session_type: SessionType, start: datetime, now: datetime | None = None) -> bool:
+def is_available(session_type: SessionType, start: datetime, now: datetime | None = None, ignore_booking_id=None) -> bool:
     """True if `start` is exactly one of the offered slots."""
     local_day = timezone.localtime(start).date()
-    return start in available_slots(session_type, local_day, 1, now=now).get(local_day, [])
+    slots = available_slots(session_type, local_day, 1, now=now, ignore_booking_id=ignore_booking_id)
+    return start in slots.get(local_day, [])

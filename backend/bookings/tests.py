@@ -9,7 +9,7 @@ from django.utils import timezone
 from .models import Booking, SessionType, TimeOff, WeeklyHours
 from .slots import available_slots, is_available
 
-BOOKING_RULES = {"NOTIFY_EMAIL": "cj@example.com", "MIN_NOTICE_HOURS": 12, "HORIZON_DAYS": 60, "SLOT_STEP_MINUTES": 30}
+BOOKING_RULES = {"NOTIFY_EMAIL": "cj@example.com", "MIN_NOTICE_HOURS": 12, "HORIZON_DAYS": 60, "SLOT_STEP_MINUTES": 30, "CHANGE_NOTICE_HOURS": 24}
 
 
 def next_monday():
@@ -47,9 +47,8 @@ class BookingTestCase(TestCase):
         WeeklyHours.objects.create(weekday=0, start_time=time(9), end_time=time(12))  # Mondays 9–12
 
     def book(self, start, **kw):
-        return Booking.objects.create(
-            session_type=self.st, start=start, name="Ana", email="ana@example.com", consent_at=timezone.now(), **kw
-        )
+        fields = {"name": "Ana", "email": "ana@example.com", "consent_at": timezone.now(), **kw}
+        return Booking.objects.create(session_type=self.st, start=start, **fields)
 
     def slots(self, st=None):
         return available_slots(st or self.st, self.day, 1)[self.day]
@@ -235,3 +234,101 @@ class ResendBackendTests(TestCase):
         with self.settings(EMAIL_BACKEND="bookings.email_backends.ResendEmailBackend", RESEND_API_KEY=""):
             with self.assertRaises(RuntimeError):
                 EmailMessage("Hi", "Body", "a@example.com", ["b@example.com"]).send()
+
+
+@override_settings(BOOKING={**BOOKING_RULES, "CHANGE_NOTICE_HOURS": 24}, SITE_URL="https://cj.example")
+class ManageTests(BookingTestCase):
+    def setUp(self):
+        super().setUp()
+        self.b = self.book(at(self.day, 9), email="ana@example.com")
+
+    def post_json(self, url, body=None):
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(url, json.dumps(body or {}), content_type="application/json")
+
+    def test_detail(self):
+        res = self.client.get(f"/api/bookings/{self.b.token}/")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()["booking"]
+        self.assertEqual((data["status"], data["can_change"]), ("confirmed", True))
+
+    def test_unknown_token(self):
+        self.assertEqual(self.client.get("/api/bookings/00000000-0000-0000-0000-000000000000/").status_code, 404)
+
+    def test_confirmation_email_has_manage_link(self):
+        from .emails import send_booking_emails
+
+        send_booking_emails(self.b)
+        self.assertIn(f"https://cj.example/manage.html#{self.b.token}", mail.outbox[0].body)
+
+    def test_cancel_frees_slot_and_emails_both(self):
+        res = self.post_json(f"/api/bookings/{self.b.token}/cancel/")
+        self.assertEqual(res.status_code, 200)
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.status, "cancelled")
+        self.assertIsNotNone(self.b.cancelled_at)
+        self.assertIn(at(self.day, 9), self.slots())
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["ana@example.com", "cj@example.com"])
+
+    def test_cancel_twice_is_harmless(self):
+        self.post_json(f"/api/bookings/{self.b.token}/cancel/")
+        mail.outbox.clear()
+        self.assertEqual(self.post_json(f"/api/bookings/{self.b.token}/cancel/").status_code, 200)
+        self.assertEqual(mail.outbox, [])
+
+    def test_too_late_to_change(self):
+        soon = self.book(timezone.now() + timedelta(hours=5))  # inside the 24 h window
+        self.assertFalse(soon.can_change())
+        self.assertEqual(self.post_json(f"/api/bookings/{soon.token}/cancel/").status_code, 409)
+        self.assertEqual(
+            self.post_json(f"/api/bookings/{soon.token}/reschedule/", {"start": (soon.start + timedelta(days=1)).isoformat()}).status_code,
+            409,
+        )
+
+    def test_reschedule_moves_and_emails(self):
+        res = self.post_json(f"/api/bookings/{self.b.token}/reschedule/", {"start": at(self.day, 11).isoformat()})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.b.refresh_from_db()
+        self.assertEqual((self.b.start, self.b.end), (at(self.day, 11), at(self.day, 12)))
+        self.assertIn(at(self.day, 9), self.slots())  # old slot is free again
+        self.assertTrue(any("moved" in m.subject.lower() for m in mail.outbox))
+
+    def test_reschedule_into_own_buffer_is_allowed(self):
+        # 9:30 overlaps the booking's own current time; it must not block itself.
+        res = self.post_json(f"/api/bookings/{self.b.token}/reschedule/", {"start": at(self.day, 9, 30).isoformat()})
+        self.assertEqual(res.status_code, 200, res.content)
+
+    def test_reschedule_onto_someone_else_is_refused(self):
+        self.book(at(self.day, 11), email="ben@example.com")
+        res = self.post_json(f"/api/bookings/{self.b.token}/reschedule/", {"start": at(self.day, 11).isoformat()})
+        self.assertEqual(res.status_code, 409)
+
+    def test_reschedule_off_grid_refused(self):
+        res = self.post_json(f"/api/bookings/{self.b.token}/reschedule/", {"start": at(self.day, 10, 15).isoformat()})
+        self.assertEqual(res.status_code, 409)
+
+    def test_admin_cancel_action_emails_client(self):
+        from django.contrib.auth.models import User
+
+        User.objects.create_superuser("cj", "cj@example.com", "pw-for-tests-only")
+        self.client.login(username="cj", password="pw-for-tests-only")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post("/admin/bookings/booking/", {"action": "cancel_bookings", "_selected_action": [self.b.pk]})
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.status, "cancelled")
+        client_mail = [m for m in mail.outbox if m.to == ["ana@example.com"]]
+        self.assertEqual(len(client_mail), 1)
+        self.assertIn("CJ has had to cancel", client_mail[0].body)
+
+
+@override_settings(BOOKING=BOOKING_RULES)
+class SlotsIgnoreTests(BookingTestCase):
+    def test_slots_can_leave_out_a_booking(self):
+        b = self.book(at(self.day, 9))
+        params = {"type": "private-60", "from": self.day.isoformat(), "days": 1}
+        normal = self.client.get("/api/slots/", params).json()["days"][0]["slots"]
+        moving = self.client.get("/api/slots/", {**params, "booking": str(b.token)}).json()["days"][0]["slots"]
+        self.assertEqual(len(normal), 2)  # 10:30, 11:00
+        self.assertEqual(len(moving), 5)  # all of 9:00–11:00 again
+        bad = self.client.get("/api/slots/", {**params, "booking": "not-a-uuid"})
+        self.assertEqual(bad.status_code, 200)

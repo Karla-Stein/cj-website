@@ -2,8 +2,11 @@ from datetime import timedelta
 
 from django import forms
 from django.contrib import admin
+from django.db import transaction
+from django.utils.html import format_html
 from django.utils import timezone
 
+from .emails import send_cancelled_emails
 from .models import Booking, SessionType, TimeOff, WeeklyHours
 
 
@@ -57,24 +60,39 @@ class BookingAdmin(admin.ModelAdmin):
     list_filter = ["status", "session_type", "location"]
     search_fields = ["name", "email", "contact", "ref_code"]
     date_hierarchy = "start"
-    readonly_fields = ["end", "blocked_until", "token", "consent_at", "created_at", "cancelled_at"]
+    readonly_fields = ["end", "blocked_until", "manage_link", "token", "consent_at", "created_at", "cancelled_at"]
     actions = ["cancel_bookings"]
     fieldsets = [
         ("Session", {"fields": ["session_type", "start", "end", "blocked_until", "status"]}),
-        ("Client", {"fields": ["name", "email", "contact", "location", "address", "notes", "ref_code"]}),
+        ("Client", {"fields": ["name", "email", "contact", "location", "address", "notes", "ref_code", "manage_link"]}),
         ("Record", {"fields": ["consent_at", "created_at", "cancelled_at", "token"], "classes": ["collapse"]}),
     ]
 
+    @admin.display(description="Client's manage link")
+    def manage_link(self, obj):
+        if not obj.pk:
+            return "-"
+        return format_html('<a href="{0}" target="_blank" rel="noopener">{0}</a>', obj.manage_url)
+
     def save_model(self, request, obj, form, change):
+        newly_cancelled = (
+            change and obj.status == Booking.Status.CANCELLED and form.initial.get("status") == Booking.Status.CONFIRMED
+        )
         if obj.status == Booking.Status.CANCELLED and not obj.cancelled_at:
             obj.cancelled_at = timezone.now()
         if not obj.consent_at:
             obj.consent_at = timezone.now()  # added by CJ in the admin (e.g. a phone booking)
         super().save_model(request, obj, form, change)
+        if newly_cancelled:
+            transaction.on_commit(lambda: send_cancelled_emails(obj, by_client=False))
+            self.message_user(request, f"{obj.name} has been emailed about the cancellation.")
 
-    @admin.action(description="Cancel selected bookings")
+    @admin.action(description="Cancel selected bookings (emails the clients)")
     def cancel_bookings(self, request, queryset):
-        n = queryset.filter(status=Booking.Status.CONFIRMED).update(
-            status=Booking.Status.CANCELLED, cancelled_at=timezone.now()
-        )
-        self.message_user(request, f"Cancelled {n} booking(s). Clients are not emailed automatically yet.")
+        bookings = list(queryset.filter(status=Booking.Status.CONFIRMED).select_related("session_type"))
+        now = timezone.now()
+        for b in bookings:
+            b.status, b.cancelled_at = Booking.Status.CANCELLED, now
+            b.save()
+            transaction.on_commit(lambda b=b: send_cancelled_emails(b, by_client=False))
+        self.message_user(request, f"Cancelled {len(bookings)} booking(s) and emailed the clients.")

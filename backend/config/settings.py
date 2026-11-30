@@ -146,7 +146,11 @@ BOOKING = {
     "MIN_NOTICE_HOURS": int(os.environ.get("BOOKING_MIN_NOTICE_HOURS", "12")),
     "HORIZON_DAYS": int(os.environ.get("BOOKING_HORIZON_DAYS", "60")),
     "SLOT_STEP_MINUTES": int(os.environ.get("BOOKING_SLOT_STEP_MINUTES", "30")),
+    # Clients can cancel or move a booking online until this many hours before it. TODO: CJ's real policy.
+    "CHANGE_NOTICE_HOURS": int(os.environ.get("BOOKING_CHANGE_NOTICE_HOURS", "24")),
 }
+# The website's address, for "manage your booking" links in emails (no trailing slash).
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173").rstrip("/")
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Railway terminates HTTPS in front of Django

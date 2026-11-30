@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Your booking | CJ</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header class="nav is-solid">
+      <div class="nav__inner">
+        <a class="wordmark" href="/">CJ<span>.</span></a>
+        <a class="btn btn--small btn--ghost" href="/">Back to site</a>
+      </div>
+    </header>
+    <!-- Filled by src/manage.js from the link in the confirmation email (/manage.html#<booking token>) -->
+    <main class="manage" data-manage aria-live="polite">
+      <h1 class="sheet__title" tabindex="-1">Your session.</h1>
+      <p class="sheet__loading" role="status">Loading…</p>
+      <noscript><p class="sheet__lead">Please turn on JavaScript to manage your booking, or reply to your confirmation email.</p></noscript>
+    </main>
+    <script type="module" src="/src/manage.js"></script>
+  </body>
+</html>

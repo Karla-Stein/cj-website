@@ -130,6 +130,24 @@ class Booking(models.Model):
             models.CheckConstraint(condition=Q(end__gt=F("start")), name="booking_end_after_start"),
         ]
 
+    @property
+    def change_deadline(self):
+        """Until when the client may cancel or move this booking online."""
+        from django.conf import settings
+
+        return self.start - timedelta(hours=settings.BOOKING["CHANGE_NOTICE_HOURS"])
+
+    def can_change(self, now=None):
+        from django.utils import timezone
+
+        return self.status == self.Status.CONFIRMED and (now or timezone.now()) <= self.change_deadline
+
+    @property
+    def manage_url(self):
+        from django.conf import settings
+
+        return f"{settings.SITE_URL}/manage.html#{self.token}"  # in the #fragment: never sent to servers or in referrers
+
     def save(self, *args, **kwargs):
         st = self.session_type
         self.end = self.start + timedelta(minutes=st.duration_minutes)

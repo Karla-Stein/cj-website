@@ -106,6 +106,7 @@ section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-2)); }
   text-decoration-color: var(--color-accent);
   text-underline-offset: 0.25em;
 }
+button.text-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .text-link:hover { color: var(--color-accent); }
 
 /* ---------- Buttons ---------- */
@@ -1184,6 +1185,21 @@ main > section > .wrap { position: relative; z-index: 1; }
 .summary__what { grid-column: 1; font-size: var(--fs-small); color: var(--color-text-muted); }
 .summary .text-link { grid-row: 1 / span 2; grid-column: 2; font-size: var(--fs-small); }
 .summary--done { grid-template-columns: 1fr; }
+.time--current { display: grid; place-content: center; gap: 0.125rem; border-style: dashed; color: var(--color-text-muted); cursor: default; }
+.time--current small { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.btn-stack { display: grid; gap: var(--space-3); }
+
+/* Manage page (manage.html): the same building blocks as the sheet, laid out as a page */
+.manage {
+  max-width: calc(34rem + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + env(safe-area-inset-top) + var(--space-8)) var(--gutter) var(--space-12);
+}
+.manage > * + * { margin-top: var(--space-5); }
+.manage > .sheet__meta { margin-top: var(--space-2); }
+.manage > .sheet__title { margin-top: var(--space-3); }
+.manage > .sheet__title:first-child { margin-top: 0; }
+.manage .summary + .summary { margin-top: var(--space-2); }
 
 .field__error { font-size: var(--fs-small); color: var(--color-error); }
 .form [aria-invalid="true"] { border-color: var(--color-error); }

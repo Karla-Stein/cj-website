@@ -1,14 +1,9 @@
 // Booking sheet: session → day & time → details → booked.
 // Loaded on demand by src/booking.js the first time someone taps Book a Session.
 // Full screen on phones, a centred panel on desktop. Uses <dialog> for focus trapping and Escape.
-import { ApiError, createBooking, getSessionTypes, getSlots } from './api.js';
+import { ApiError, createBooking, getSessionTypes } from './api.js';
+import { SlotPicker, durationLabel, esc, icsHref } from './picker.js';
 import { readStoredRef } from '../waitlist.js';
-
-const DAYS_PER_FETCH = 14;
-const MAX_EMPTY_FETCHES = 4; // look up to ~8 weeks ahead for the first free day
-
-const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 let dialog;
 let body;
@@ -18,21 +13,7 @@ let state;
 let pushedHistory = false;
 let closingFromPopstate = false;
 
-// ---------- Formatting (dates come from the API in CJ's time zone) ----------
-const dayParts = (iso) => {
-  const d = new Date(`${iso}T12:00:00Z`); // a calendar date: format in UTC so it never shifts
-  const f = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(d);
-  return { weekday: f({ weekday: 'short' }), day: f({ day: 'numeric' }), month: f({ month: 'short' }), long: f({ weekday: 'long', day: 'numeric', month: 'long' }) };
-};
-const timeOf = (iso) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: state.timezone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-const offsetLabel = (iso) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: state.timezone, timeZoneName: 'shortOffset' })
-    .formatToParts(new Date(iso))
-    .find((p) => p.type === 'timeZoneName')?.value || '';
-const visitorInOtherZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone !== state.timezone;
 const online = () => Boolean(state.type?.is_online);
-const durationLabel = (st) => `${st.duration_minutes} min${st.price ? ` · €${Number(st.price).toFixed(0)}` : ''}`;
 
 // ---------- Shell ----------
 function build() {
@@ -142,20 +123,18 @@ function pickSession() {
   focusTitle();
 }
 
-// ---------- Step 2: day & time ----------
+// ---------- Step 2: day & time (the picker lives in picker.js) ----------
 async function pickTime(type) {
   const multi = state.types.length > 1;
-  if (state.type?.slug !== type.slug) {
+  if (state.type?.slug !== type.slug || !state.picker) {
     state.type = type;
-    state.days = [];
-    state.nextFrom = null;
-    state.day = null;
+    state.picker = new SlotPicker(type.slug);
   }
   setStep(multi ? 'Step 2 of 3' : 'Step 1 of 2', multi ? pickSession : null);
-  if (!state.days.length) {
+  if (!state.picker.loaded) {
     showLoading('Pick a time.');
     try {
-      await loadDays({ untilFree: true });
+      await state.picker.load({ untilFree: true });
     } catch (err) {
       return showError(err.message, () => pickTime(type));
     }
@@ -163,76 +142,18 @@ async function pickTime(type) {
   renderTimes();
 }
 
-async function loadDays({ untilFree = false } = {}) {
-  for (let i = 0; i < (untilFree ? MAX_EMPTY_FETCHES : 1); i++) {
-    const data = await getSlots(state.type.slug, state.nextFrom, DAYS_PER_FETCH);
-    state.timezone = data.timezone;
-    state.days.push(...data.days);
-    state.nextFrom = data.next_from;
-    if (!untilFree || data.days.some((d) => d.slots.length)) break;
-  }
-  if (!state.day || !state.days.find((d) => d.date === state.day)?.slots.length) {
-    state.day = state.days.find((d) => d.slots.length)?.date ?? null;
-  }
-}
-
 function renderTimes(notice = '') {
-  const day = state.days.find((d) => d.date === state.day);
-  const anySlot = state.days.some((d) => d.slots.length);
-  const sample = day?.slots[0];
   body.innerHTML = `
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">Pick a time.</h2>
     <p class="sheet__meta">${esc(state.type.name)} · ${esc(durationLabel(state.type))}</p>
     ${notice ? `<p class="sheet__notice" role="alert">${esc(notice)}</p>` : ''}
-    ${
-      anySlot
-        ? `<div class="days" role="group" aria-label="Day">
-            ${state.days
-              .map((d) => {
-                const p = dayParts(d.date);
-                return `<button class="day" type="button" data-date="${d.date}" aria-pressed="${d.date === state.day}"
-                  ${d.slots.length ? '' : 'disabled'} aria-label="${esc(p.long)}${d.slots.length ? '' : ', fully booked'}">
-                  <span class="day__wd">${p.weekday}</span><span class="day__n">${p.day}</span><span class="day__m">${p.month}</span>
-                </button>`;
-              })
-              .join('')}
-            <button class="day day--more" type="button" data-more>Later<br />dates</button>
-          </div>
-          <h3 class="sheet__sub">${day ? esc(dayParts(day.date).long) : ''}</h3>
-          <div class="times" role="group" aria-label="Start time">
-            ${(day?.slots || []).map((iso) => `<button class="time" type="button" data-start="${esc(iso)}">${timeOf(iso)}</button>`).join('')}
-          </div>
-          ${sample && visitorInOtherZone() ? `<p class="sheet__fine">Times are local to the session (${esc(offsetLabel(sample))}).</p>` : ''}`
-        : `<p class="sheet__lead">No free times in the next few weeks. Join the waitlist and CJ will be in touch.</p>
-           <a class="btn btn--block" href="#waitlist" data-to-waitlist>Join the waitlist</a>`
-    }`;
-
-  body.querySelectorAll('.day[data-date]').forEach((b) =>
-    b.addEventListener('click', () => {
-      state.day = b.dataset.date;
-      renderTimes();
-      body.querySelector(`.day[data-date="${state.day}"]`)?.focus({ preventScroll: true });
-    }),
-  );
-  body.querySelector('[data-more]')?.addEventListener('click', async (e) => {
-    e.currentTarget.disabled = true;
-    const strip = body.querySelector('.days');
-    const scroll = strip.scrollLeft;
-    try {
-      await loadDays();
-    } catch (err) {
-      return renderTimes(err.message);
-    }
-    renderTimes();
-    const s = body.querySelector('.days');
-    s.scrollLeft = scroll;
-    s.scrollBy({ left: s.clientWidth * 0.8, behavior: 'smooth' });
+    <div class="picker" data-picker></div>`;
+  state.picker.render(body.querySelector('[data-picker]'), {
+    onPick: details,
+    emptyHtml: `<p class="sheet__lead">No free times in the next few weeks. Join the waitlist and CJ will be in touch.</p>
+      <a class="btn btn--block" href="#waitlist" data-to-waitlist>Join the waitlist</a>`,
   });
-  body.querySelectorAll('.time').forEach((b) => b.addEventListener('click', () => details(b.dataset.start)));
   body.querySelector('[data-to-waitlist]')?.addEventListener('click', () => dialog.close());
-
-  // Keep the selected day in view.
-  body.querySelector('.day[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (!notice) focusTitle();
 }
 
@@ -248,7 +169,7 @@ function details(startIso) {
   body.innerHTML = `
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">Your details.</h2>
     <div class="summary">
-      <p class="summary__when">${esc(dayParts(state.day).long)}, ${timeOf(startIso)}</p>
+      <p class="summary__when">${esc(state.picker.longDate(startIso))}, ${state.picker.timeOf(startIso)}</p>
       <p class="summary__what">${esc(state.type.name)} · ${esc(durationLabel(state.type))}</p>
       <button class="text-link" type="button" data-change>Change</button>
     </div>
@@ -378,10 +299,9 @@ async function submit(form) {
     status.textContent = '';
     if (err instanceof ApiError && err.status === 409) {
       // Slot just went: refresh times and say so.
-      state.days = [];
-      state.nextFrom = null;
+      state.picker.reset();
       try {
-        await loadDays({ untilFree: true });
+        await state.picker.load({ untilFree: true });
       } catch {
         /* the notice below still explains */
       }
@@ -397,34 +317,23 @@ async function submit(form) {
 }
 
 // ---------- Done ----------
-function icsHref(booking) {
-  const z = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CJ//Booking//EN', 'BEGIN:VEVENT',
-    `UID:${z(booking.start)}-${Math.random().toString(36).slice(2)}@cj`, `DTSTAMP:${z(new Date().toISOString())}`,
-    `DTSTART:${z(booking.start)}`, `DTEND:${z(booking.end)}`,
-    `SUMMARY:${booking.session_type} with CJ`, `LOCATION:${booking.location}`,
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n');
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
-}
-
 function done(booking) {
+  const p = state.picker;
+  const ics = icsHref({ start: booking.start, end: booking.end, title: `${booking.session_type} with CJ`, location: booking.location });
   setStep('Booked', null);
   body.innerHTML = `
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">You're booked<span class="accent">.</span></h2>
     <div class="summary summary--done">
-      <p class="summary__when">${esc(dayParts(state.day).long)}, ${timeOf(booking.start)}–${timeOf(booking.end)}</p>
+      <p class="summary__when">${esc(p.longDate(booking.start))}, ${p.timeOf(booking.start)}–${p.timeOf(booking.end)}</p>
       <p class="summary__what">${esc(booking.session_type)} · ${esc(booking.location)}</p>
     </div>
     <p class="sheet__lead">A confirmation is on its way to <b>${esc(state.form.email)}</b>. CJ will be in touch with the exact meeting point.</p>
-    <a class="btn btn--block btn--ghost" href="${icsHref(booking)}" download="session-with-cj.ics">Add to calendar</a>
+    <a class="btn btn--block btn--ghost" href="${ics}" download="session-with-cj.ics">Add to calendar</a>
     <button class="btn btn--block" type="button" data-close-done>Done</button>`;
   body.querySelector('[data-close-done]').addEventListener('click', () => dialog.close());
   document.dispatchEvent(new CustomEvent('booking:confirmed', { detail: { type: state.type.slug } })); // for analytics later
-  // A fresh start next time, but keep name/email for a second booking in the same visit.
-  state.days = [];
-  state.nextFrom = null;
+  // A fresh start next time (times have changed), but keep name/email for a second booking in the same visit.
+  state.picker = null;
   focusTitle();
 }
 
@@ -437,10 +346,7 @@ export function openSheet({ opener = null, type = '' } = {}) {
     preselect: type,
     types: [],
     type: null,
-    days: [],
-    nextFrom: null,
-    day: null,
-    timezone: 'UTC',
+    picker: null,
     form: keepForm || { name: '', email: '', contact: '', location: 'gym', address: '', notes: '', consent: false },
   };
   if (location.hash !== '#book') {

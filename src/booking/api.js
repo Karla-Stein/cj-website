@@ -23,8 +23,20 @@ async function request(path, options = {}) {
 
 export const getSessionTypes = () => request('/api/session-types/').then((d) => d.session_types);
 
-export const getSlots = (type, from, days = 14) =>
-  request(`/api/slots/?${new URLSearchParams({ type, days, ...(from ? { from } : {}) })}`);
+// ignore: a booking token whose own time shouldn't count as busy (when moving that booking).
+export const getSlots = (type, from, days = 14, ignore = '') =>
+  request(`/api/slots/?${new URLSearchParams({ type, days, ...(from ? { from } : {}), ...(ignore ? { booking: ignore } : {}) })}`);
+
+// Manage a booking: the token comes from the link in the confirmation email.
+export const getBooking = (token) => request(`/api/bookings/${encodeURIComponent(token)}/`);
+
+const post = (path, body = {}) =>
+  request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+export const cancelBooking = (token) => post(`/api/bookings/${encodeURIComponent(token)}/cancel/`).then((d) => d.booking);
+
+export const rescheduleBooking = (token, start) =>
+  post(`/api/bookings/${encodeURIComponent(token)}/reschedule/`, { start }).then((d) => d.booking);
 
 export const createBooking = (body) =>
   request('/api/bookings/', {
