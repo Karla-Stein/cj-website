@@ -6,6 +6,7 @@ from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, Ra
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Func, Q
+from django.utils import timezone
 
 
 class TsTzRange(Func):
@@ -36,6 +37,12 @@ class BookingRules(models.Model):
     change_notice_hours = models.PositiveSmallIntegerField(
         "online changes until (hours before)", validators=[MaxValueValidator(24 * 30)],
         help_text="Clients can move or cancel online until this many hours before the session. After that, they reply to their email.",
+    )
+    reminder_hours_before_deadline = models.PositiveSmallIntegerField(
+        "reminder email (hours before the change deadline)", default=24, validators=[MaxValueValidator(24 * 7)],
+        help_text="Clients get a reminder this many hours before their last chance to move or cancel online, "
+        "so they have time to rearrange. E.g. 24 with a 24 h deadline = reminder 48 h before the session. "
+        "0 = no reminders. Skipped for bookings made or moved after that point (they've just had an email).",
     )
 
     class Meta:
@@ -168,6 +175,10 @@ class Booking(models.Model):
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, help_text="Secret for manage/cancel links.")
     created_at = models.DateTimeField(auto_now_add=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    # When the current start time was set (booked or last moved). Reminders only go to bookings
+    # whose time was set before the reminder point, so nobody gets a reminder right after confirming.
+    start_set_at = models.DateTimeField(default=timezone.now, editable=False)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["start"]
@@ -183,13 +194,19 @@ class Booking(models.Model):
         ]
 
     @property
+    def reminder_due_at(self):
+        """When the reminder goes out (None if reminders are off)."""
+        rules = BookingRules.load()
+        if not rules.reminder_hours_before_deadline:
+            return None
+        return self.change_deadline - timedelta(hours=rules.reminder_hours_before_deadline)
+
+    @property
     def change_deadline(self):
         """Until when the client may cancel or move this booking online."""
         return self.start - timedelta(hours=BookingRules.load().change_notice_hours)
 
     def can_change(self, now=None):
-        from django.utils import timezone
-
         return self.status == self.Status.CONFIRMED and (now or timezone.now()) <= self.change_deadline
 
     @property

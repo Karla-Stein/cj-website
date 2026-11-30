@@ -14,7 +14,7 @@ from .models import Booking, BookingRules, SessionType, TimeOff, WeeklyHours
 class BookingRulesAdmin(admin.ModelAdmin):
     """One page with the booking rules: the list view jumps straight to it; no adding or deleting."""
 
-    fields = ["min_notice_hours", "horizon_days", "slot_step_minutes", "change_notice_hours"]
+    fields = ["min_notice_hours", "horizon_days", "slot_step_minutes", "change_notice_hours", "reminder_hours_before_deadline"]
 
     def has_add_permission(self, request):
         return False
@@ -78,12 +78,14 @@ class BookingAdmin(admin.ModelAdmin):
     list_filter = ["status", "session_type", "location"]
     search_fields = ["name", "email", "contact", "ref_code"]
     date_hierarchy = "start"
-    readonly_fields = ["end", "blocked_until", "manage_link", "token", "consent_at", "created_at", "cancelled_at"]
+    readonly_fields = [
+        "end", "blocked_until", "manage_link", "token", "consent_at", "created_at", "cancelled_at", "reminder_sent_at",
+    ]
     actions = ["cancel_bookings"]
     fieldsets = [
         ("Session", {"fields": ["session_type", "start", "end", "blocked_until", "status"]}),
         ("Client", {"fields": ["name", "email", "contact", "location", "address", "notes", "ref_code", "manage_link"]}),
-        ("Record", {"fields": ["consent_at", "created_at", "cancelled_at", "token"], "classes": ["collapse"]}),
+        ("Record", {"fields": ["consent_at", "created_at", "reminder_sent_at", "cancelled_at", "token"], "classes": ["collapse"]}),
     ]
 
     @admin.display(description="Client's manage link")
@@ -100,6 +102,8 @@ class BookingAdmin(admin.ModelAdmin):
             obj.cancelled_at = timezone.now()
         if not obj.consent_at:
             obj.consent_at = timezone.now()  # added by CJ in the admin (e.g. a phone booking)
+        if change and "start" in form.changed_data:
+            obj.start_set_at, obj.reminder_sent_at = timezone.now(), None  # re-arm the reminder for the new time
         super().save_model(request, obj, form, change)
         if newly_cancelled:
             transaction.on_commit(lambda: send_cancelled_emails(obj, by_client=False))

@@ -85,3 +85,15 @@ DEFAULT_FROM_EMAIL=CJ <bookings@your-domain>   # until a domain is verified: CJ 
 Without a verified domain, Resend only delivers to the email address of the Resend account itself.
 Check the setup from Railway's Console tab: `python manage.py sendtestemail you@example.com`.
 Clients' replies to their confirmation go to `BOOKING_NOTIFY_EMAIL`; CJ's replies to an alert go to the client.
+
+## Reminder emails
+
+Clients get one reminder `reminder_hours_before_deadline` before their **change deadline** (Booking rules in
+the admin; 0 = off), so they still have time to move or cancel online. With the defaults (24 h + 24 h) that's
+48 h before the session. The email states the deadline and links to the manage page. Bookings made or moved
+after the reminder point are skipped (their confirmation already states the deadline); moving re-arms it.
+Confirmations for bookings made after the deadline say that online changes are no longer possible.
+
+No extra Railway service: `gunicorn.conf.py` (read automatically by gunicorn) starts `manage.py reminder_loop`
+next to the web server, which checks every `REMINDER_CHECK_MINUTES` (default 10; `0` turns the loop off).
+Locally (runserver), send due reminders by hand: `.venv/bin/python manage.py send_reminders`.

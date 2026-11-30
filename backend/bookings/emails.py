@@ -27,11 +27,16 @@ def _where(booking):
     return f"{where}: {booking.address}" if booking.address else where
 
 
-def _manage(booking):
-    deadline = timezone.localtime(booking.change_deadline)
+def _deadline(booking):
+    return f"{timezone.localtime(booking.change_deadline):%A %-d %B, %H:%M}"
+
+
+def _manage(booking, now=None):
+    if not booking.can_change(now):
+        return "It's too close to the session to change it online. Need to change something? Just reply to this email."
     return (
-        f"Need to move or cancel? {booking.manage_url}\n"
-        f"(Online changes are possible until {deadline:%a %-d %b, %H:%M}. After that, just reply to this email.)"
+        f"Need to move or cancel? You can do it online until {_deadline(booking)}:\n{booking.manage_url}\n"
+        f"After that, the session can't be changed online."
     )
 
 
@@ -51,6 +56,14 @@ def _cj_details(booking):
         f"Name: {booking.name}\nEmail: {booking.email}\nContact: {booking.contact or '-'}\n"
         f"Referral: {booking.ref_code or '-'}\n\nNotes:\n{booking.notes or '-'}\n"
     )
+
+
+def _send_one(booking, subject, body):
+    notify = settings.BOOKING["NOTIFY_EMAIL"]
+    try:
+        EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [booking.email], reply_to=[notify] if notify else []).send()
+    except Exception:  # noqa: BLE001
+        log.exception("Booking email failed (booking %s, to %s)", booking.pk, booking.email)
 
 
 def _send(booking, client_subject, client_body, cj_subject, cj_body):
@@ -86,6 +99,26 @@ def send_rescheduled_emails(booking, old_start):
         f"{_manage(booking)}\n\nSee you there,\nCJ",
         f"Moved: {booking.name}, {_short(old_start)} → {_short(booking.start)}",
         f"Booking moved by the client\n\nWas: {_short(old_start)}\n\n{_cj_details(booking)}",
+    )
+
+
+def send_reminder_email(booking, now=None):
+    """Client only. Sent ahead of the change deadline, so the client still has time to move or cancel."""
+    if booking.can_change(now):
+        intro = (
+            f"A reminder of your session with CJ, and your last chance to change it.\n\n{_client_details(booking)}\n\n"
+            f"Can't make it? Please move or cancel by {_deadline(booking)}:\n{booking.manage_url}\n"
+            f"After that, the session can't be changed online."
+        )
+    else:  # sent late (e.g. the server was down): no false promise of a change window
+        intro = (
+            f"A reminder of your session with CJ.\n\n{_client_details(booking)}\n\n"
+            f"Need to change something? Just reply to this email."
+        )
+    _send_one(
+        booking,
+        f"Reminder: your session with CJ, {_short(booking.start)}",
+        f"Hi {booking.name},\n\n{intro}\n\nSee you there,\nCJ",
     )
 
 

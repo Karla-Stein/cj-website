@@ -368,3 +368,83 @@ class BookingRulesTests(BookingTestCase):
         })
         self.assertContains(res, "Ensure this value is greater than or equal to 5")  # validation shown, not saved
         self.assertEqual(BookingRules.load().slot_step_minutes, 30)
+
+
+@override_settings(BOOKING=BOOKING_RULES, SITE_URL="https://cj.example")
+class ReminderTests(BookingTestCase):
+    """Reminders go out once, 24 h before the 24 h change deadline (= 48 h before), only if booked before then."""
+
+    def setUp(self):
+        super().setUp()
+        self.start = at(self.day, 10)
+        self.b = self.book(self.start)
+        self.b.start_set_at = timezone.now() - timedelta(days=1)  # booked well ahead
+        self.b.save()
+
+    def run_at(self, when):
+        from .reminders import send_due_reminders
+
+        mail.outbox.clear()
+        return send_due_reminders(now=when)
+
+    def test_sent_once_inside_the_window(self):
+        self.assertEqual(self.run_at(self.start - timedelta(hours=49)), 0)  # too early
+        self.assertEqual(self.run_at(self.start - timedelta(hours=47)), 1)
+        self.assertEqual(mail.outbox[0].to, ["ana@example.com"])
+        self.assertIn("Reminder", mail.outbox[0].subject)
+        deadline = timezone.localtime(self.start - timedelta(hours=24))
+        self.assertIn(f"move or cancel by {deadline:%A %-d %B, %H:%M}", mail.outbox[0].body)
+        self.assertIn("manage.html#", mail.outbox[0].body)
+        self.assertEqual(self.run_at(self.start - timedelta(hours=46)), 0)  # never twice
+
+    def test_window_follows_the_rules(self):
+        rules = BookingRules.load()
+        rules.change_notice_hours, rules.reminder_hours_before_deadline = 12, 6  # reminder 18 h before
+        rules.save()
+        self.assertEqual(self.run_at(self.start - timedelta(hours=19)), 0)
+        self.assertEqual(self.run_at(self.start - timedelta(hours=17)), 1)
+
+    def test_late_reminder_makes_no_false_promise(self):
+        self.run_at(self.start - timedelta(hours=20))  # server was down: already past the 24 h deadline
+        self.assertNotIn("manage.html#", mail.outbox[0].body)
+        self.assertIn("reply to this email", mail.outbox[0].body)
+
+    def test_confirmation_after_deadline_says_so(self):
+        from .emails import send_booking_emails
+
+        late = self.book(timezone.now() + timedelta(hours=13), email="late@example.com")
+        mail.outbox.clear()
+        send_booking_emails(late)
+        body = next(m.body for m in mail.outbox if m.to == ["late@example.com"])
+        self.assertIn("too close to the session to change it online", body)
+        self.assertNotIn("manage.html#", body)
+
+    def test_late_booking_gets_no_reminder(self):
+        self.b.start_set_at = self.start - timedelta(hours=40)  # booked after the 48 h reminder point
+        self.b.save()
+        self.assertEqual(self.run_at(self.start - timedelta(hours=30)), 0)
+
+    def test_cancelled_and_past_skipped(self):
+        self.assertEqual(self.run_at(self.start + timedelta(minutes=1)), 0)  # already started
+        self.b.status = Booking.Status.CANCELLED
+        self.b.save()
+        self.assertEqual(self.run_at(self.start - timedelta(hours=2)), 0)
+
+    def test_reminders_off(self):
+        rules = BookingRules.load()
+        rules.reminder_hours_before_deadline = 0
+        rules.save()
+        self.assertEqual(self.run_at(self.start - timedelta(hours=2)), 0)
+
+    def test_moving_rearms_the_reminder(self):
+        self.b.reminder_sent_at = self.start - timedelta(hours=47)
+        self.b.save()
+        with self.captureOnCommitCallbacks(execute=True):
+            res = self.client.post(
+                f"/api/bookings/{self.b.token}/reschedule/", json.dumps({"start": at(self.day, 11).isoformat()}),
+                content_type="application/json",
+            )
+        self.assertEqual(res.status_code, 200, res.content)
+        self.b.refresh_from_db()
+        self.assertIsNone(self.b.reminder_sent_at)
+        self.assertGreater(self.b.start_set_at, timezone.now() - timedelta(minutes=1))

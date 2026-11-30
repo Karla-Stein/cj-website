@@ -259,6 +259,8 @@ def reschedule_booking(request, token):
                 return taken
             old_start = b.start
             b.start = start
+            b.start_set_at = timezone.now()  # re-arm the reminder for the new time
+            b.reminder_sent_at = None
             b.save()
     except IntegrityError:
         return taken
