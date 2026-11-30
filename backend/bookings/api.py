@@ -4,16 +4,16 @@ GET  /api/booking-rules/
     The live rules, shown on the booking policy page.
 GET  /api/session-types/
     What can be booked.
-GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7[&booking=<token>]
+GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7[&booking=<key>]
     Free start times, grouped by day. With booking=, that booking's own time
     doesn't count as busy (when moving it).
 POST /api/bookings/
     Book a slot (JSON body, see BookingForm).
-GET  /api/bookings/<token>/
+GET  /api/bookings/<key>/
     A booking, for the "manage your booking" page.
-POST /api/bookings/<token>/cancel/
+POST /api/bookings/<key>/cancel/
     Cancel it (until the change deadline).
-POST /api/bookings/<token>/reschedule/
+POST /api/bookings/<key>/reschedule/
     Move it: JSON {"start": "<ISO date-time>"}.
 
 The token is the secret UUID from the client's emails; it's the only "login"
@@ -23,11 +23,11 @@ off for these endpoints because they use no cookies; CORS
 """
 
 import json
+import uuid
 from datetime import date, timedelta
 
 from django import forms
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.utils import timezone
@@ -122,18 +122,15 @@ def slots(request):
     except ValueError:
         return _error("Use from=YYYY-MM-DD and a whole number of days.")
 
-    # ?booking=<token>: leave that booking out of the busy times, so the client
+    # ?booking=<key>: leave that booking out of the busy times, so the client
     # moving it sees its neighbours.
     ignore = None
     if request.GET.get("booking"):
-        try:
-            ignore = (
-                Booking.objects.filter(token=request.GET["booking"])
-                .values_list("pk", flat=True)
-                .first()
-            )
-        except ValidationError:
-            ignore = None
+        ignore = (
+            _by_key(request.GET["booking"])
+            .values_list("pk", flat=True)
+            .first()
+        )
     by_day = available_slots(st, first, days, ignore_booking_id=ignore)
     return JsonResponse(
         {
@@ -289,17 +286,24 @@ def _booking_json(b):
     }
 
 
-def _find(token):
-    return (
-        Booking.objects.select_related("session_type")
-        .filter(token=token)
-        .first()
-    )
+def _by_key(key):
+    """Bookings matching a manage-link key: the short code, or the older UUID.
+
+    Links already sent with the long UUID keep working.
+    """
+    try:
+        return Booking.objects.filter(token=uuid.UUID(str(key)))
+    except ValueError:
+        return Booking.objects.filter(short_code=str(key)[:20])
+
+
+def _find(key):
+    return _by_key(key).select_related("session_type").first()
 
 
 @require_GET
-def booking_detail(request, token):
-    b = _find(token)
+def booking_detail(request, key):
+    b = _find(key)
     if not b:
         return _error(
             "We couldn't find that booking. Check the link in your email.", 404
@@ -314,12 +318,12 @@ def booking_detail(request, token):
 
 @csrf_exempt
 @require_POST
-def cancel_booking(request, token):
+def cancel_booking(request, key):
     with transaction.atomic():
         b = (
-            Booking.objects.select_for_update()
+            _by_key(key)
+            .select_for_update()
             .select_related("session_type")
-            .filter(token=token)
             .first()
         )
         if not b:
@@ -339,7 +343,7 @@ def cancel_booking(request, token):
 
 @csrf_exempt
 @require_POST
-def reschedule_booking(request, token):
+def reschedule_booking(request, key):
     try:
         payload = json.loads(request.body or b"{}")
     except json.JSONDecodeError:
@@ -359,9 +363,9 @@ def reschedule_booking(request, token):
         with transaction.atomic():
             _lock()
             b = (
-                Booking.objects.select_for_update()
+                _by_key(key)
+                .select_for_update()
                 .select_related("session_type")
-                .filter(token=token)
                 .first()
             )
             if not b:

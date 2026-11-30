@@ -1,3 +1,5 @@
+import secrets
+import string
 import uuid
 from datetime import timedelta
 
@@ -11,6 +13,16 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Func, Q
 from django.utils import timezone
+
+SHORT_CODE_ALPHABET = string.ascii_letters + string.digits
+SHORT_CODE_LENGTH = 10  # 62^10 ≈ 8 × 10^17: impossible to guess
+
+
+def new_short_code():
+    """Random code for short "manage your booking" links, e.g. k3X9pQ2aLm."""
+    return "".join(
+        secrets.choice(SHORT_CODE_ALPHABET) for _ in range(SHORT_CODE_LENGTH)
+    )
 
 
 class TsTzRange(Func):
@@ -247,11 +259,18 @@ class Booking(models.Model):
     consent_at = models.DateTimeField(
         help_text="When the visitor agreed to the privacy policy."
     )
+    short_code = models.CharField(
+        max_length=SHORT_CODE_LENGTH,
+        unique=True,
+        default=new_short_code,
+        editable=False,
+        help_text="Secret in the client's short manage link (/b/<code>).",
+    )
     token = models.UUIDField(
         default=uuid.uuid4,
         unique=True,
         editable=False,
-        help_text="Secret for manage/cancel links.",
+        help_text="Older secret for manage links; still accepted.",
     )
     created_at = models.DateTimeField(auto_now_add=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
@@ -312,8 +331,7 @@ class Booking(models.Model):
     def manage_url(self):
         from django.conf import settings
 
-        # in the #fragment: never sent to servers or in referrers
-        return f"{settings.SITE_URL}/manage.html#{self.token}"
+        return f"{settings.SITE_URL}/b/{self.short_code}"
 
     def save(self, *args, **kwargs):
         st = self.session_type

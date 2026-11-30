@@ -1,0 +1,87 @@
+<!doctype html>
+{% comment %}
+Client emails (bookings/emails.py). Email apps ignore most CSS, so everything is
+inline and laid out with tables. Colours match src/styles/tokens.css.
+{% endcomment %}
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <title>{{ subject }}</title>
+  </head>
+  <body style="margin:0; padding:0; background:#0a0a0a;">
+    <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">{{ preheader }}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0a0a0a;">
+      <tr>
+        <td align="center" style="padding:32px 16px 40px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+            <tr>
+              <td style="font-family:Impact,'Arial Narrow Bold','Helvetica Neue',Arial,sans-serif; font-weight:800; font-size:30px; line-height:1; color:#f2efe9; letter-spacing:1px;">CJ<span style="color:#ff5a36;">.</span></td>
+            </tr>
+            <tr>
+              <td style="padding-top:32px; font-family:Impact,'Arial Narrow Bold','Helvetica Neue',Arial,sans-serif; font-weight:800; font-size:36px; line-height:1.05; text-transform:uppercase; color:#f2efe9;">{{ heading }}<span style="color:#ff5a36;">.</span></td>
+            </tr>
+            {% for paragraph in intro %}
+            <tr>
+              <td style="padding-top:{% if forloop.first %}24{% else %}12{% endif %}px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:16px; line-height:1.55; color:#cfcbc4;">{{ paragraph }}</td>
+            </tr>
+            {% endfor %}
+            {% if details %}
+            <tr>
+              <td style="padding-top:24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#141414; border:1px solid #262626; border-left:2px solid #ff5a36; border-radius:6px;">
+                  {% for label, value in details %}
+                  <tr>
+                    <td style="padding:{% if forloop.first %}18{% else %}6{% endif %}px 20px {% if forloop.last %}18{% else %}6{% endif %}px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+                      <div style="font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:#9a958c;">{{ label }}</div>
+                      <div style="padding-top:2px; font-size:16px; font-weight:600; line-height:1.4; color:#f2efe9;">{{ value }}</div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </table>
+              </td>
+            </tr>
+            {% endif %}
+            {% for paragraph in after %}
+            <tr>
+              <td style="padding-top:20px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:16px; line-height:1.55; color:#cfcbc4;">{{ paragraph }}</td>
+            </tr>
+            {% endfor %}
+            {% if button %}
+            <tr>
+              <td style="padding-top:28px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td bgcolor="#ff5a36" style="border-radius:2px;">
+                      <a href="{{ button.url }}" style="display:inline-block; padding:17px 30px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:14px; font-weight:700; line-height:1; letter-spacing:2px; text-transform:uppercase; color:#0a0a0a; text-decoration:none;">{{ button.label }}</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            {% endif %}
+            {% if note %}
+            <tr>
+              <td style="padding-top:14px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:13px; line-height:1.5; color:#9a958c;">{{ note }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td style="padding-top:32px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:16px; line-height:1.55; color:#cfcbc4;">See you there,<br />CJ</td>
+            </tr>
+            <tr>
+              <td style="padding-top:40px; border-bottom:1px solid #262626; font-size:0; line-height:0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="padding-top:16px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; font-size:12px; line-height:1.6; color:#9a958c;">
+                Questions? Just reply to this email.<br />
+                <a href="{{ policy_url }}" style="color:#9a958c; text-decoration:underline;">Booking &amp; cancellation policy</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,10 +1,12 @@
-// "Manage your booking" page: /manage.html#<token> from the confirmation email.
+// "Manage your booking" page. Emails link to /b/<code> (Netlify serves this page there);
+// older emails used /manage.html#<uuid>, which still works.
 // Shows the booking and lets the client move it (same session type) or cancel it, until the deadline.
 import { ApiError, cancelBooking, getBooking, rescheduleBooking } from './booking/api.js';
 import { SlotPicker, esc, icsHref, longDateIn, timeIn } from './booking/picker.js';
 
 const root = document.querySelector('[data-manage]');
-const token = decodeURIComponent(location.hash.slice(1)).trim();
+const fromPath = location.pathname.match(/^\/b\/([A-Za-z0-9]{6,20})\/?$/);
+const token = fromPath ? fromPath[1] : decodeURIComponent(location.hash.slice(1)).trim();
 let booking;
 let tz = 'UTC';
 

@@ -44,6 +44,10 @@ class ResendEmailBackend(BaseEmailBackend):
                 payload["bcc"] = message.bcc
             if message.reply_to:
                 payload["reply_to"] = message.reply_to
+            # The designed version, if any (EmailMultiAlternatives)
+            for content, mimetype in getattr(message, "alternatives", []):
+                if mimetype == "text/html":
+                    payload["html"] = content
 
             request = urllib.request.Request(
                 API_URL,

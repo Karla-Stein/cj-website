@@ -336,6 +336,38 @@ class ResendBackendTests(TestCase):
             },
         )
 
+    def test_html_version_is_sent_too(self):
+        from unittest import mock
+
+        from django.core.mail import EmailMultiAlternatives
+
+        sent = {}
+
+        class Ok:
+            def read(self):
+                return b"{}"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake(request, timeout):
+            sent.update(json.loads(request.data))
+            return Ok()
+
+        with self.settings(
+            EMAIL_BACKEND="bookings.email_backends.ResendEmailBackend",
+            RESEND_API_KEY="re_test",
+        ), mock.patch("bookings.email_backends.urllib.request.urlopen", fake):
+            m = EmailMultiAlternatives("Hi", "Plain", "a@x.com", ["b@x.com"])
+            m.attach_alternative("<p>Designed</p>", "text/html")
+            m.send()
+        self.assertEqual(
+            (sent["text"], sent["html"]), ("Plain", "<p>Designed</p>")
+        )
+
     def test_missing_key_raises(self):
         from django.core.mail import EmailMessage
 
@@ -385,7 +417,7 @@ class ManageTests(BookingTestCase):
 
         send_booking_emails(self.b)
         self.assertIn(
-            f"https://cj.example/manage.html#{self.b.token}",
+            f"https://cj.example/b/{self.b.short_code}",
             mail.outbox[0].body,
         )
 
@@ -608,7 +640,7 @@ class ReminderTests(BookingTestCase):
             f"move or cancel by {deadline:%A %-d %B, %H:%M}",
             mail.outbox[0].body,
         )
-        self.assertIn("manage.html#", mail.outbox[0].body)
+        self.assertIn("/b/", mail.outbox[0].body)
         self.assertEqual(
             self.run_at(self.start - timedelta(hours=46)), 0
         )  # never twice
@@ -627,7 +659,7 @@ class ReminderTests(BookingTestCase):
         self.run_at(
             self.start - timedelta(hours=20)
         )  # server was down: already past the 24 h deadline
-        self.assertNotIn("manage.html#", mail.outbox[0].body)
+        self.assertNotIn("/b/", mail.outbox[0].body)
         self.assertIn("reply to this email", mail.outbox[0].body)
 
     def test_confirmation_after_deadline_says_so(self):
@@ -642,7 +674,7 @@ class ReminderTests(BookingTestCase):
             m.body for m in mail.outbox if m.to == ["late@example.com"]
         )
         self.assertIn("too close to the session to change it online", body)
-        self.assertNotIn("manage.html#", body)
+        self.assertNotIn("/b/", body)
 
     def test_late_booking_gets_no_reminder(self):
         self.b.start_set_at = self.start - timedelta(
@@ -712,3 +744,101 @@ class PrivacyTests(BookingTestCase):
         send_booking_emails(self.book(at(self.day, 9)))
         client = next(m for m in mail.outbox if m.to == ["ana@example.com"])
         self.assertIn("https://cj.example/booking-policy.html", client.body)
+
+
+@override_settings(BOOKING=BOOKING_RULES, SITE_URL="https://cj.example")
+class ManageKeyTests(BookingTestCase):
+    """Manage links use a short code; old UUID links keep working."""
+
+    def setUp(self):
+        super().setUp()
+        self.a = self.book(at(self.day, 9), email="a@example.com")
+        self.b = self.book(at(self.day, 11), email="b@example.com")
+
+    def post(self, url, body=None):
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(
+                url, json.dumps(body or {}), content_type="application/json"
+            )
+
+    def test_short_code_link(self):
+        self.assertRegex(self.b.short_code, r"^[A-Za-z0-9]{10}$")
+        self.assertEqual(
+            self.b.manage_url, f"https://cj.example/b/{self.b.short_code}"
+        )
+        res = self.client.get(f"/api/bookings/{self.b.short_code}/")
+        self.assertEqual(res.json()["booking"]["name"], "Ana")
+        self.assertEqual(res.json()["booking"]["start"][11:16], "11:00")
+
+    def test_old_uuid_links_still_work(self):
+        res = self.client.get(f"/api/bookings/{self.b.token}/")
+        self.assertEqual(res.json()["booking"]["start"][11:16], "11:00")
+
+    def test_cancel_only_touches_that_booking(self):
+        self.post(f"/api/bookings/{self.b.short_code}/cancel/")
+        self.a.refresh_from_db()
+        self.b.refresh_from_db()
+        self.assertEqual(
+            (self.a.status, self.b.status), ("confirmed", "cancelled")
+        )
+
+    def test_reschedule_only_touches_that_booking(self):
+        res = self.post(
+            f"/api/bookings/{self.b.token}/reschedule/",
+            {"start": at(self.day, 10, 30).isoformat()},
+        )
+        self.assertEqual(res.status_code, 200, res.content)
+        self.a.refresh_from_db()
+        self.b.refresh_from_db()
+        self.assertEqual(self.a.start, at(self.day, 9))
+        self.assertEqual(self.b.start, at(self.day, 10, 30))
+
+    def test_unknown_or_odd_keys(self):
+        for key in ["nope", "0" * 10, "x" * 300]:
+            self.assertEqual(
+                self.client.get(f"/api/bookings/{key}/").status_code, 404
+            )
+            self.assertEqual(
+                self.post(f"/api/bookings/{key}/cancel/").status_code, 404
+            )
+        self.assertEqual(Booking.objects.filter(status="confirmed").count(), 2)
+
+
+@override_settings(BOOKING=BOOKING_RULES, SITE_URL="https://cj.example")
+class DesignedEmailTests(BookingTestCase):
+    """Client emails have a designed HTML version with a button."""
+
+    def html_of(self, message):
+        return next(c for c, t in message.alternatives if t == "text/html")
+
+    def test_confirmation_has_button_and_details(self):
+        from .emails import send_booking_emails
+
+        b = self.book(at(self.day, 9))
+        send_booking_emails(b)
+        client = next(m for m in mail.outbox if m.to == ["ana@example.com"])
+        html = self.html_of(client)
+        self.assertIn(f'href="https://cj.example/b/{b.short_code}"', html)
+        self.assertIn("Manage booking", html)
+        self.assertIn("You&#x27;re booked", html)  # escaped by the template
+        self.assertIn("09:00–10:00", html)
+        self.assertIn("booking-policy.html", html)
+        # Plain-text version carries the same link for non-HTML email apps
+        self.assertIn(
+            f"Manage booking: https://cj.example/b/{b.short_code}", client.body
+        )
+
+    def test_cj_alert_stays_plain_text(self):
+        from .emails import send_booking_emails
+
+        send_booking_emails(self.book(at(self.day, 9)))
+        alert = next(m for m in mail.outbox if m.to == ["cj@example.com"])
+        self.assertEqual(alert.alternatives, [])
+
+    def test_names_are_escaped(self):
+        from .emails import send_booking_emails
+
+        b = self.book(at(self.day, 9), name="<b>Eve</b>")
+        send_booking_emails(b)
+        client = next(m for m in mail.outbox if m.to == ["ana@example.com"])
+        self.assertNotIn("<b>Eve</b>", self.html_of(client))
