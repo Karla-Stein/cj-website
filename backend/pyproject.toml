@@ -1,0 +1,3 @@
+[tool.black]
+line-length = 79  # match flake8 / PEP 8
+extend-exclude = "migrations"

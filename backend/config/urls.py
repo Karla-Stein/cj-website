@@ -16,5 +16,7 @@ urlpatterns = [
     path("api/bookings/<uuid:token>/", api.booking_detail),
     path("api/bookings/<uuid:token>/cancel/", api.cancel_booking),
     path("api/bookings/<uuid:token>/reschedule/", api.reschedule_booking),
-    path("health/", lambda request: JsonResponse({"ok": True})),  # for Railway's health check
+    path(
+        "health/", lambda request: JsonResponse({"ok": True})
+    ),  # for Railway's health check
 ]

@@ -20,6 +20,16 @@ createdb cj_booking                                                  # first tim
 
 Emails print in the terminal running `runserver`.
 
+## Code style
+
+PEP 8, checked by **flake8** with its default rules (79-character lines) and formatted by **black**.
+Both must pass before committing:
+
+```sh
+.venv/bin/pip install -r requirements-dev.txt   # first time only
+.venv/bin/black . && .venv/bin/flake8
+```
+
 ## API
 
 | Method | Path | What |

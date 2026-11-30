@@ -1,9 +1,12 @@
-"""Django email backend that sends through Resend's HTTPS API (https://resend.com/docs/api-reference/emails/send-email).
+"""Django email backend that sends through Resend's HTTPS API
+(https://resend.com/docs/api-reference/emails/send-email).
 
-Why not SMTP: hosting platforms often block outgoing SMTP on smaller plans; an HTTPS request always works.
+Why not SMTP: hosting platforms often block outgoing SMTP on smaller plans; an
+HTTPS request always works.
 No extra library: one JSON POST per message with the standard library.
 
-Settings: EMAIL_BACKEND = "bookings.email_backends.ResendEmailBackend", RESEND_API_KEY, DEFAULT_FROM_EMAIL.
+Settings: EMAIL_BACKEND = "bookings.email_backends.ResendEmailBackend",
+RESEND_API_KEY, DEFAULT_FROM_EMAIL.
 """
 
 import json
@@ -52,14 +55,20 @@ class ResendEmailBackend(BaseEmailBackend):
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(request, timeout=getattr(settings, "EMAIL_TIMEOUT", 10)) as response:
+                with urllib.request.urlopen(
+                    request, timeout=getattr(settings, "EMAIL_TIMEOUT", 10)
+                ) as response:
                     response.read()
                 sent += 1
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode(errors="replace")[:300]
-                log.error("Resend refused the email (%s): %s", exc.code, detail)
+                log.error(
+                    "Resend refused the email (%s): %s", exc.code, detail
+                )
                 if not self.fail_silently:
-                    raise RuntimeError(f"Resend error {exc.code}: {detail}") from exc
+                    raise RuntimeError(
+                        f"Resend error {exc.code}: {detail}"
+                    ) from exc
             except (urllib.error.URLError, TimeoutError) as exc:
                 log.error("Couldn't reach Resend: %s", exc)
                 if not self.fail_silently:

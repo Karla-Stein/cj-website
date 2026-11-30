@@ -1,0 +1,5 @@
+# flake8 = PEP 8 style + common mistakes. Defaults (79-character lines), plus:
+[flake8]
+exclude = .venv, staticfiles, bookings/migrations
+# E203 and W503 contradict PEP 8 itself in the cases black formats; flake8's docs recommend ignoring them with black.
+extend-ignore = E203, W503

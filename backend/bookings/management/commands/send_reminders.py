@@ -1,4 +1,7 @@
-"""Send any reminder emails that are due, once. Useful by hand or from a cron job."""
+"""Send any reminder emails that are due, once.
+
+Useful by hand (locally) or from a cron job.
+"""
 
 from django.core.management.base import BaseCommand
 

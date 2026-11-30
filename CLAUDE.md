@@ -114,6 +114,7 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
 - Build one section or feature at a time. Test it at 375px before moving on.
 - Commit after each working step.
 - Explain technical terms briefly, in plain language.
+- **Python follows PEP 8:** flake8 (default rules, 79-character lines) and black must pass before every commit. In `backend/`: `.venv/bin/black . && .venv/bin/flake8` (config in `.flake8` and `pyproject.toml`; generated migrations are excluded).
 
 ## three.js skills
 

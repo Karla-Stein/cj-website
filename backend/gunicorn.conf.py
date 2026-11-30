@@ -1,8 +1,12 @@
-"""Gunicorn reads this file automatically (it's in the folder Railway runs from).
+"""Gunicorn reads this file automatically (it's in the folder Railway runs
+from).
 
-It starts the reminder loop (manage.py reminder_loop) as a separate process next to the web server, and
-stops it when gunicorn stops. One loop per server, so no extra Railway service or cron setup is needed.
-Set REMINDER_CHECK_MINUTES=0 to turn the loop off (e.g. if reminders later move to a Railway cron job).
+It starts the reminder loop (manage.py reminder_loop) as a separate process
+next to the web server, and
+stops it when gunicorn stops. One loop per server, so no extra Railway service
+or cron setup is needed.
+Set REMINDER_CHECK_MINUTES=0 to turn the loop off (e.g. if reminders later move
+to a Railway cron job).
 """
 
 import os

@@ -1,16 +1,24 @@
 """JSON API for the website.
 
 GET  /api/session-types/                         what can be booked
-GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7   free start times, grouped by day
-POST /api/bookings/                              book a slot (JSON body, see BookingForm)
-GET  /api/bookings/<token>/                      a booking, for the "manage your booking" page
-POST /api/bookings/<token>/cancel/               cancel it (until CHANGE_NOTICE_HOURS before)
-POST /api/bookings/<token>/reschedule/           move it: JSON {"start": "<ISO date-time>"}
+GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7   free start times, grouped
+by day
+POST /api/bookings/                              book a slot (JSON body, see
+BookingForm)
+GET  /api/bookings/<token>/                      a booking, for the "manage
+your booking" page
+POST /api/bookings/<token>/cancel/               cancel it (until
+CHANGE_NOTICE_HOURS before)
+POST /api/bookings/<token>/reschedule/           move it: JSON {"start": "<ISO
+date-time>"}
 
-The token is the secret UUID from the client's confirmation email; it is the only "login" needed.
+The token is the secret UUID from the client's confirmation email; it is the
+only "login" needed.
 
-Plain Django views: the API is small, so no extra framework. CSRF is off for these endpoints because
-they use no cookies; CORS (settings.CORS_ALLOWED_ORIGINS) limits which websites may call them.
+Plain Django views: the API is small, so no extra framework. CSRF is off for
+these endpoints because
+they use no cookies; CORS (settings.CORS_ALLOWED_ORIGINS) limits which websites
+may call them.
 """
 
 import json
@@ -25,20 +33,31 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .emails import send_booking_emails, send_cancelled_emails, send_rescheduled_emails
+from .emails import (
+    send_booking_emails,
+    send_cancelled_emails,
+    send_rescheduled_emails,
+)
 from .models import Booking, SessionType
 from .slots import available_slots, is_available
 
 MAX_DAYS = 31
-# Any fixed number: all booking writes take this Postgres lock, so they happen one at a time.
-# Without it, two requests for the same slot at the same instant can deadlock on the no-overlap check.
+# Any fixed number: all booking writes take this Postgres lock, so they happen
+# one at a time.
+# Without it, two requests for the same slot at the same instant can deadlock
+# on the no-overlap check.
 BOOKING_LOCK_ID = 7_301_001
 
 
 def _lock():
-    """Serialise booking writes (see BOOKING_LOCK_ID). Call inside transaction.atomic()."""
+    """Serialise booking writes (see BOOKING_LOCK_ID).
+
+    Call inside transaction.atomic(); the lock is released at commit.
+    """
     with connection.cursor() as cursor:
-        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [BOOKING_LOCK_ID])  # released at commit
+        cursor.execute(
+            "SELECT pg_advisory_xact_lock(%s)", [BOOKING_LOCK_ID]
+        )  # released at commit
 
 
 def _error(message, status=400, **extra):
@@ -58,37 +77,62 @@ def _session_type_json(st):
 
 @require_GET
 def session_types(request):
-    return JsonResponse({"session_types": [_session_type_json(st) for st in SessionType.objects.filter(is_active=True)]})
+    return JsonResponse(
+        {
+            "session_types": [
+                _session_type_json(st)
+                for st in SessionType.objects.filter(is_active=True)
+            ]
+        }
+    )
 
 
 @require_GET
 def slots(request):
-    st = SessionType.objects.filter(slug=request.GET.get("type", ""), is_active=True).first()
+    st = SessionType.objects.filter(
+        slug=request.GET.get("type", ""), is_active=True
+    ).first()
     if not st:
         return _error("Unknown session type.", 404)
     try:
-        first = date.fromisoformat(request.GET["from"]) if "from" in request.GET else timezone.localdate()
+        first = (
+            date.fromisoformat(request.GET["from"])
+            if "from" in request.GET
+            else timezone.localdate()
+        )
         days = max(1, min(MAX_DAYS, int(request.GET.get("days", 7))))
     except ValueError:
         return _error("Use from=YYYY-MM-DD and a whole number of days.")
 
-    # ?booking=<token>: leave that booking out of the busy times, so the client moving it sees its neighbours.
+    # ?booking=<token>: leave that booking out of the busy times, so the client
+    # moving it sees its neighbours.
     ignore = None
     if request.GET.get("booking"):
         try:
-            ignore = Booking.objects.filter(token=request.GET["booking"]).values_list("pk", flat=True).first()
+            ignore = (
+                Booking.objects.filter(token=request.GET["booking"])
+                .values_list("pk", flat=True)
+                .first()
+            )
         except ValidationError:
             ignore = None
     by_day = available_slots(st, first, days, ignore_booking_id=ignore)
-    return JsonResponse({
-        "timezone": str(timezone.get_current_timezone()),
-        "session_type": _session_type_json(st),
-        "days": [
-            {"date": d.isoformat(), "slots": [timezone.localtime(t).isoformat() for t in times]}
-            for d, times in by_day.items()
-        ],
-        "next_from": (first + timedelta(days=days)).isoformat(),
-    })
+    return JsonResponse(
+        {
+            "timezone": str(timezone.get_current_timezone()),
+            "session_type": _session_type_json(st),
+            "days": [
+                {
+                    "date": d.isoformat(),
+                    "slots": [
+                        timezone.localtime(t).isoformat() for t in times
+                    ],
+                }
+                for d, times in by_day.items()
+            ],
+            "next_from": (first + timedelta(days=days)).isoformat(),
+        }
+    )
 
 
 class BookingForm(forms.Form):
@@ -101,11 +145,17 @@ class BookingForm(forms.Form):
     address = forms.CharField(max_length=200, required=False)
     notes = forms.CharField(max_length=2000, required=False)
     ref = forms.CharField(max_length=24, required=False)
-    consent = forms.BooleanField(error_messages={"required": "Please agree to the privacy policy."})
-    website = forms.CharField(required=False)  # honeypot: humans never see or fill it
+    consent = forms.BooleanField(
+        error_messages={"required": "Please agree to the privacy policy."}
+    )
+    website = forms.CharField(
+        required=False
+    )  # honeypot: humans never see or fill it
 
     def clean_session_type(self):
-        st = SessionType.objects.filter(slug=self.cleaned_data["session_type"], is_active=True).first()
+        st = SessionType.objects.filter(
+            slug=self.cleaned_data["session_type"], is_active=True
+        ).first()
         if not st:
             raise forms.ValidationError("Unknown session type.")
         return st
@@ -113,7 +163,9 @@ class BookingForm(forms.Form):
     def clean_start(self):
         value = parse_datetime(self.cleaned_data["start"])
         if value is None or timezone.is_naive(value):
-            raise forms.ValidationError("Send the start time as an ISO date-time with offset.")
+            raise forms.ValidationError(
+                "Send the start time as an ISO date-time with offset."
+            )
         return value
 
     def clean(self):
@@ -123,7 +175,10 @@ class BookingForm(forms.Form):
             data["location"], data["address"] = Booking.Location.ONLINE, ""
         elif data.get("location") == Booking.Location.ONLINE:
             self.add_error("location", "Pick where you'd like to train.")
-        if data.get("location") in (Booking.Location.VILLA, Booking.Location.HOTEL) and not data.get("address"):
+        if data.get("location") in (
+            Booking.Location.VILLA,
+            Booking.Location.HOTEL,
+        ) and not data.get("address"):
             self.add_error("address", "Tell us the villa or hotel.")
         return data
 
@@ -140,13 +195,17 @@ def create_booking(request):
 
     form = BookingForm(payload)
     if not form.is_valid():
-        return _error("Please check the form.", 400, fields=form.errors.get_json_data())
+        return _error(
+            "Please check the form.", 400, fields=form.errors.get_json_data()
+        )
     data = form.cleaned_data
     if data["website"]:
         return _error("Please check the form.")  # bot
 
     st, start = data["session_type"], data["start"]
-    taken = _error("Sorry, that time was just taken. Please pick another.", 409)
+    taken = _error(
+        "Sorry, that time was just taken. Please pick another.", 409
+    )
 
     booking = Booking(
         session_type=st,
@@ -163,30 +222,39 @@ def create_booking(request):
     try:
         with transaction.atomic():
             _lock()
-            if not is_available(st, start):  # checked inside the lock, so the answer can't go stale
+            # Checked inside the lock, so the answer can't go stale.
+            if not is_available(st, start):
                 return taken
             booking.save()
     except IntegrityError:
-        return taken  # the database's no-overlap rule caught it (last line of defence)
+        # the database's no-overlap rule caught it (last line of defence)
+        return taken
     except DatabaseError as exc:
-        if getattr(getattr(exc, "__cause__", None), "sqlstate", None) == "40P01":  # deadlock: treat as taken
+        cause = getattr(exc, "__cause__", None)
+        if getattr(cause, "sqlstate", None) == "40P01":  # deadlock: taken
             return taken
         raise
 
     transaction.on_commit(lambda: send_booking_emails(booking))
-    return JsonResponse({
-        "booking": {
-            "start": timezone.localtime(booking.start).isoformat(),
-            "end": timezone.localtime(booking.end).isoformat(),
-            "session_type": st.name,
-            "location": booking.get_location_display(),
-        }
-    }, status=201)
+    return JsonResponse(
+        {
+            "booking": {
+                "start": timezone.localtime(booking.start).isoformat(),
+                "end": timezone.localtime(booking.end).isoformat(),
+                "session_type": st.name,
+                "location": booking.get_location_display(),
+            }
+        },
+        status=201,
+    )
 
 
 # ---------- Manage a booking (link in the confirmation email) ----------
 
-TOO_LATE = "It's too close to the session to change it online. Please reply to your confirmation email."
+TOO_LATE = (
+    "It's too close to the session to change it online. "
+    "Please reply to your confirmation email."
+)
 
 
 def _booking_json(b):
@@ -204,26 +272,44 @@ def _booking_json(b):
 
 
 def _find(token):
-    return Booking.objects.select_related("session_type").filter(token=token).first()
+    return (
+        Booking.objects.select_related("session_type")
+        .filter(token=token)
+        .first()
+    )
 
 
 @require_GET
 def booking_detail(request, token):
     b = _find(token)
     if not b:
-        return _error("We couldn't find that booking. Check the link in your email.", 404)
-    return JsonResponse({"booking": _booking_json(b), "timezone": str(timezone.get_current_timezone())})
+        return _error(
+            "We couldn't find that booking. Check the link in your email.", 404
+        )
+    return JsonResponse(
+        {
+            "booking": _booking_json(b),
+            "timezone": str(timezone.get_current_timezone()),
+        }
+    )
 
 
 @csrf_exempt
 @require_POST
 def cancel_booking(request, token):
     with transaction.atomic():
-        b = Booking.objects.select_for_update().select_related("session_type").filter(token=token).first()
+        b = (
+            Booking.objects.select_for_update()
+            .select_related("session_type")
+            .filter(token=token)
+            .first()
+        )
         if not b:
             return _error("We couldn't find that booking.", 404)
         if b.status == Booking.Status.CANCELLED:
-            return JsonResponse({"booking": _booking_json(b)})  # already cancelled: nothing to do
+            return JsonResponse(
+                {"booking": _booking_json(b)}
+            )  # already cancelled: nothing to do
         if not b.can_change():
             return _error(TOO_LATE, 409)
         b.status = Booking.Status.CANCELLED
@@ -240,26 +326,46 @@ def reschedule_booking(request, token):
         payload = json.loads(request.body or b"{}")
     except json.JSONDecodeError:
         return _error("Send JSON.")
-    start = parse_datetime(str(payload.get("start", "")) if isinstance(payload, dict) else "")
+    start = parse_datetime(
+        str(payload.get("start", "")) if isinstance(payload, dict) else ""
+    )
     if start is None or timezone.is_naive(start):
-        return _error("Send the new start time as an ISO date-time with offset.")
+        return _error(
+            "Send the new start time as an ISO date-time with offset."
+        )
 
-    taken = _error("Sorry, that time was just taken. Please pick another.", 409)
+    taken = _error(
+        "Sorry, that time was just taken. Please pick another.", 409
+    )
     try:
         with transaction.atomic():
             _lock()
-            b = Booking.objects.select_for_update().select_related("session_type").filter(token=token).first()
+            b = (
+                Booking.objects.select_for_update()
+                .select_related("session_type")
+                .filter(token=token)
+                .first()
+            )
             if not b:
                 return _error("We couldn't find that booking.", 404)
             if not b.can_change():
-                return _error(TOO_LATE if b.status == Booking.Status.CONFIRMED else "This booking is cancelled.", 409)
+                return _error(
+                    (
+                        TOO_LATE
+                        if b.status == Booking.Status.CONFIRMED
+                        else "This booking is cancelled."
+                    ),
+                    409,
+                )
             if start == b.start:
                 return JsonResponse({"booking": _booking_json(b)})
             if not is_available(b.session_type, start, ignore_booking_id=b.pk):
                 return taken
             old_start = b.start
             b.start = start
-            b.start_set_at = timezone.now()  # re-arm the reminder for the new time
+            b.start_set_at = (
+                timezone.now()
+            )  # re-arm the reminder for the new time
             b.reminder_sent_at = None
             b.save()
     except IntegrityError:
