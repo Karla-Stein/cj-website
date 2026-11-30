@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand
 from django.db import connection
 
 from bookings.reminders import send_due_reminders
+from bookings.retention import purge_old_bookings
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ class Command(BaseCommand):
                 n = send_due_reminders()
                 if n:
                     log.info("Sent %s reminder(s)", n)
+                purge_old_bookings()  # privacy notice: delete after 2 years
             except Exception:  # keep looping; the next check retries
                 log.exception("Reminder check failed")
             finally:

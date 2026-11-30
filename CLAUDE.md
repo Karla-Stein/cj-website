@@ -31,7 +31,7 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 6. **Commentary & streams:** CJ calls fights live and streams breakdowns, and is available for events.
 7. **Short story timeline:** 3–4 stops, lighter than the reference (no tripled images, no 6+ screens of scroll-jacking), placed below the offers. Every stop is `TODO:` until CJ supplies real years, places and moments.
 8. **Waitlist / enquiry form:**
-   - Fields: name, email, phone or Instagram handle, interest (dropdown, pre-filled by section buttons), goals, experience level, preferred times, 1-to-1 vs group, and a referral code (pre-filled from `?ref=CODE` links for hotel partners, remembered on the device).
+   - Fields: name, email, phone or Instagram handle, interest (dropdown, pre-filled by section buttons), goals, experience level, preferred times, 1-to-1 vs group, and a referral code (pre-filled from `?ref=CODE` links for hotel partners, kept for the visit only: nothing is stored on the device, so no cookie banner is needed).
    - A consent checkbox linked to the privacy page.
    - Stored in **Netlify Forms**, with an email alert for each sign-up.
 9. **Footer:** Instagram link, privacy page, contact.
@@ -105,7 +105,8 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
   - Offers: private 1-to-1 at villas, hotels or the gym; fight camps; online coaching.
   - Partners: hotel and villa partnerships, team sessions, brand and creator collaborations.
   - Live fight commentary and streams.
-- **Missing:** logo, session types and durations, CJ's weekly availability, prices, a domain, privacy page text, timeline facts (years, places, moments), the Instagram handle and the stream link.
+- **Drafted, need CJ's details and a legal check before launch:** `privacy.html` and `booking-policy.html` (late cancellations and no-shows charged in full; bookings deleted 2 years after the session). Keep them in sync with what the code does.
+- **Missing:** logo, session types and durations, CJ's weekly availability, prices, a domain, CJ's legal name/address/contact email for the legal pages, timeline facts (years, places, moments), the Instagram handle and the stream link.
 - Don't invent facts about CJ, such as fight records, titles, gyms, prices or testimonials. Use clearly marked placeholders (`TODO:`) until real content is supplied.
 - Copy is in English. Keep in mind that Spanish could be added later, after the Marbella move.
 

@@ -1,16 +1,14 @@
-"""Reminder emails: sent reminder_hours_before_deadline before the change
-deadline (BookingRules; 0 = off),
-so clients have time to move or cancel before online changes close (and, later,
-before deposits are kept).
-With a 24 h deadline and 24 h lead, the reminder goes out 48 h before the
-session.
+"""Reminder emails, sent ahead of the change deadline.
 
-send_due_reminders() is called every few minutes by `manage.py reminder_loop`,
-which gunicorn starts
-alongside the web server (see gunicorn.conf.py). Each booking is claimed with a
-single UPDATE before its
-email goes out, so even overlapping runs can never send the same reminder
-twice.
+Each client gets one reminder reminder_hours_before_deadline before their
+change deadline (BookingRules; 0 = off), so they have time to move or cancel
+before online changes close. With a 24 h deadline and a 24 h lead, the
+reminder goes out 48 h before the session.
+
+send_due_reminders() is called every hour by `manage.py reminder_loop`, which
+gunicorn starts alongside the web server (see gunicorn.conf.py). Each booking
+is claimed with a single UPDATE before its email goes out, so even
+overlapping runs can never send the same reminder twice.
 """
 
 import logging

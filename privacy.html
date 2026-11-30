@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0a0a" />
-    <meta name="robots" content="noindex" />
+    <meta name="description" content="How CJ collects, uses and protects your personal data when you book a session or join the waitlist." />
     <title>Privacy notice | CJ</title>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
@@ -12,16 +12,79 @@
     <header class="nav is-solid">
       <div class="nav__inner">
         <a class="wordmark" href="/">CJ<span>.</span></a>
-        <a class="btn btn--small" href="/">Back to site</a>
+        <a class="btn btn--small btn--ghost" href="/">Back to site</a>
       </div>
     </header>
-    <main class="section" style="padding-top: calc(var(--nav-height) + var(--space-10))">
-      <div class="wrap" style="max-width: calc(var(--content-max) + var(--gutter) * 2)">
-        <p class="eyebrow eyebrow--accent">Privacy</p>
-        <h1 class="section-title">Privacy notice</h1>
-        <!-- TODO: real privacy notice text (GDPR). Must cover: who controls the data (CJ, contact), what the waitlist collects, why, where it is stored (Netlify Forms, later own database), how long, and how to ask for deletion. -->
-        <p class="body-copy">TODO: privacy notice. Explain who stores waitlist details, what is collected, why, for how long, where it is stored, and how to have it deleted.</p>
-      </div>
+
+    <!-- DRAFT: have this checked by a lawyer or data-protection adviser before launch.
+         Facts below match what the site and backend actually do (Nov 2026); keep them in sync. -->
+    <main class="legal">
+      <p class="eyebrow eyebrow--accent">Privacy</p>
+      <h1 class="section-title">Privacy notice<span class="accent">.</span></h1>
+      <p class="legal__updated">Last updated: 30 November 2026</p>
+
+      <p class="legal__lead">This notice explains what personal data CJ collects when you book a session or join the waitlist, why, who helps process it, how long it's kept, and your rights. In short: we only collect what we need to run your training, we don't sell it, and nothing is stored on your device.</p>
+
+      <h2>Who is responsible</h2>
+      <p>The data controller is <strong>TODO: CJ's full legal or business name</strong>, TODO: address, TODO: tax ID (NIF/NIE).</p>
+      <p>For anything about your data, email <a href="mailto:TODO@example.com">TODO: contact email</a>.</p>
+
+      <h2>What we collect, and why</h2>
+      <h3>When you book a session</h3>
+      <ul>
+        <li><strong>Your details:</strong> name, email, and optionally your phone number or Instagram handle.</li>
+        <li><strong>The session:</strong> type, date and time, and where it takes place (the gym, or the name or address of your villa or hotel).</li>
+        <li><strong>Anything you tell us in the notes,</strong> such as your goals, experience or injuries.</li>
+        <li><strong>A partner referral code,</strong> if you arrived through a hotel or partner link.</li>
+        <li><strong>When you agreed to this notice,</strong> as a record of your consent.</li>
+      </ul>
+      <p>We use this to confirm and run your booking, send you the confirmation, any changes and a reminder, let you move or cancel online, and let CJ prepare your session. The legal basis is <strong>performing the agreement you make when you book</strong> (GDPR Art. 6(1)(b)).</p>
+      <p><strong>Health information</strong> (for example an injury you mention in the notes) is special category data. We only use it with your <strong>explicit consent</strong> (Art. 9(2)(a)), which you give with the checkbox when booking, and only to keep your training safe. You can withdraw it at any time by emailing us; we'll then delete those notes.</p>
+
+      <h3>When you join the waitlist or send an enquiry</h3>
+      <ul>
+        <li>Name, email, and optionally phone or Instagram.</li>
+        <li>What you're interested in, your goals, experience level, preferred times, 1-to-1 or group, and a referral code if you have one.</li>
+      </ul>
+      <p>We use this to contact you about the service you asked about, for example when sessions in Marbella open. The legal basis is <strong>your consent</strong> (Art. 6(1)(a)), which you can withdraw at any time.</p>
+
+      <h3>When you visit the site</h3>
+      <p>Like any website, our hosting providers record technical data in their logs (such as IP address, browser and the pages requested) to keep the service secure and working. The legal basis is our <strong>legitimate interest</strong> in running a secure website (Art. 6(1)(f)).</p>
+
+      <h2>Cookies and your device</h2>
+      <p>This site <strong>doesn't use cookies</strong> and doesn't store anything on your device. A partner referral code from a link is only kept while the page is open. We don't use advertising or tracking tools.</p>
+      <!-- TODO: when Cloudflare Web Analytics is added, describe it here (cookieless, aggregate visit counts). -->
+
+      <h2>Who helps us process your data</h2>
+      <p>We use a few trusted service providers. They process data only on our instructions, under data-processing agreements:</p>
+      <ul>
+        <li><strong>Netlify</strong>: hosts this website and stores waitlist and enquiry forms.</li>
+        <li><strong>Railway</strong>: runs our booking system, on servers in the EU (Netherlands).</li>
+        <li><strong>Neon</strong>: stores booking data in a database in the EU (Frankfurt, Germany).</li>
+        <li><strong>Resend</strong>: sends booking emails.</li>
+      </ul>
+      <p>Netlify, Railway and Resend are US companies, so some data may be accessed from or processed in the United States. Where that happens, it's protected by the safeguards GDPR requires, such as the EU–US Data Privacy Framework or the European Commission's Standard Contractual Clauses.</p>
+      <!-- TODO: before launch, confirm each provider's DPA and transfer mechanism (DPF certification or SCCs). -->
+      <p>If our booking system is ever unavailable, the Book a Session button may send you to <strong>Calendly</strong> instead; their privacy policy then applies to what you enter there.</p>
+      <p>We never sell your data or share it for marketing.</p>
+
+      <h2>How long we keep it</h2>
+      <ul>
+        <li><strong>Bookings:</strong> 2 years after your session, then they're deleted automatically. That covers repeat bookings and any questions about past sessions.</li>
+        <li><strong>Waitlist and enquiries:</strong> until we've contacted you about what you asked for, and no longer than 12 months after you signed up, unless you become a client.</li>
+        <li><strong>Emails</strong> about your booking stay in your inbox and CJ's for as long as each of you keeps them.</li>
+        <li><strong>Hosting logs</strong> are kept for the short periods our providers set.</li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>You can ask us to <strong>see</strong> the data we hold about you, <strong>correct</strong> it, <strong>delete</strong> it, <strong>restrict</strong> or <strong>object to</strong> how we use it, or receive it in a <strong>portable</strong> format. Where we rely on your consent, you can <strong>withdraw</strong> it at any time; that doesn't affect anything done before.</p>
+      <p>Email <a href="mailto:TODO@example.com">TODO: contact email</a> and we'll reply within one month.</p>
+      <p>If you're unhappy with how we handle your data, you can complain to a data-protection authority. In Spain, that's the <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos (AEPD)</a>.</p>
+
+      <h2>Changes</h2>
+      <p>If we change this notice, we'll update the date at the top. Significant changes affecting existing bookings will be emailed to you.</p>
+
+      <p class="legal__links"><a class="text-link" href="/booking-policy.html">Booking &amp; cancellation policy</a></p>
     </main>
   </body>
 </html>

@@ -96,6 +96,13 @@ Without a verified domain, Resend only delivers to the email address of the Rese
 Check the setup from Railway's Console tab: `python manage.py sendtestemail you@example.com`.
 Clients' replies to their confirmation go to `BOOKING_NOTIFY_EMAIL`; CJ's replies to an alert go to the client.
 
+## Privacy
+
+Bookings are deleted automatically `BOOKING_RETENTION_DAYS` (default 730 = 2 years) after the session,
+by the reminder loop (or by hand: `.venv/bin/python manage.py purge_old_bookings`). This is promised in
+`privacy.html`, so keep them in sync. `GET /api/booking-rules/` publishes the live rules for
+`booking-policy.html`.
+
 ## Reminder emails
 
 Clients get one reminder `reminder_hours_before_deadline` before their **change deadline** (Booking rules in

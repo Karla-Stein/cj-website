@@ -24,11 +24,11 @@ class TsTzRange(Func):
 
 
 class BookingRules(models.Model):
-    """The booking rules CJ can change in the admin. Always exactly one row
-    (pk=1).
+    """The booking rules CJ can change in the admin.
 
-    It's created on first use from settings.BOOKING (Railway variables or
-    defaults); after that, the admin wins.
+    Always exactly one row (pk=1). It's created on first use from
+    settings.BOOKING (Railway variables or defaults); after that, the admin
+    wins.
     """
 
     min_notice_hours = models.PositiveSmallIntegerField(

@@ -1,12 +1,13 @@
-"""Django email backend that sends through Resend's HTTPS API
-(https://resend.com/docs/api-reference/emails/send-email).
+"""Django email backend that sends through Resend's HTTPS API.
 
-Why not SMTP: hosting platforms often block outgoing SMTP on smaller plans; an
-HTTPS request always works.
-No extra library: one JSON POST per message with the standard library.
+API reference: https://resend.com/docs/api-reference/emails/send-email
+
+Why not SMTP: hosting platforms often block outgoing SMTP on smaller plans;
+an HTTPS request always works. No extra library: one JSON POST per message,
+using the standard library.
 
 Settings: EMAIL_BACKEND = "bookings.email_backends.ResendEmailBackend",
-RESEND_API_KEY, DEFAULT_FROM_EMAIL.
+RESEND_API_KEY and DEFAULT_FROM_EMAIL.
 """
 
 import json

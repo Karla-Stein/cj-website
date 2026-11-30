@@ -1,10 +1,8 @@
-"""
-Django settings for the CJ booking backend.
+"""Django settings for the CJ booking backend.
 
 Everything that differs between your Mac and the live server comes from
-environment variables.
-Locally, put them in backend/.env (see .env.example); on Railway, set them in
-the service's Variables tab.
+environment variables. Locally, put them in backend/.env (see .env.example);
+on Railway, set them in the service's Variables tab.
 """
 
 import os
@@ -201,6 +199,8 @@ BOOKING = {
     "CHANGE_NOTICE_HOURS": int(
         os.environ.get("BOOKING_CHANGE_NOTICE_HOURS", "24")
     ),
+    # Days a booking is kept after the session, then deleted (privacy notice).
+    "RETENTION_DAYS": int(os.environ.get("BOOKING_RETENTION_DAYS", "730")),
 }
 # The website's address, for "manage your booking" links in emails (no trailing
 # slash).

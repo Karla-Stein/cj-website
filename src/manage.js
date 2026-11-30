@@ -62,7 +62,8 @@ function overview(notice = '') {
           <p class="sheet__fine">You can change this online until ${esc(deadline(b))}.</p>`
         : `<p class="sheet__lead">It's too close to the session to change it online. Need to change something? Reply to your confirmation email.</p>`
     }
-    <a class="text-link" href="${calendar(b)}" download="session-with-cj.ics">Add to calendar</a>`);
+    <a class="text-link" href="${calendar(b)}" download="session-with-cj.ics">Add to calendar</a>
+    <p class="sheet__fine"><a href="/booking-policy.html">Booking &amp; cancellation policy</a></p>`);
   root.querySelector('[data-move]')?.addEventListener('click', () => move());
   root.querySelector('[data-cancel]')?.addEventListener('click', confirmCancel);
 }

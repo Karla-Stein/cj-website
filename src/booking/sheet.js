@@ -3,7 +3,7 @@
 // Full screen on phones, a centred panel on desktop. Uses <dialog> for focus trapping and Escape.
 import { ApiError, createBooking, getSessionTypes } from './api.js';
 import { SlotPicker, durationLabel, esc, icsHref } from './picker.js';
-import { readStoredRef } from '../waitlist.js';
+import { currentRef } from '../waitlist.js';
 
 let dialog;
 let body;
@@ -204,9 +204,10 @@ function details(startIso) {
       </div>
       <label class="consent">
         <input type="checkbox" name="consent" ${f.consent ? 'checked' : ''} />
-        <span>I agree that CJ stores these details to run my booking, as described in the <a href="/privacy.html" target="_blank">privacy notice</a>.</span>
+        <span>I agree that CJ stores these details, including any health information I share (such as injuries), to run my booking, as described in the <a href="/privacy.html" target="_blank">privacy notice</a>.</span>
       </label>
       <p class="visually-hidden"><label>Leave empty: <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <p class="sheet__fine">By booking, you agree to the <a href="/booking-policy.html" target="_blank">booking &amp; cancellation policy</a>: free changes until the deadline in your email, late cancellations and no-shows are charged in full.</p>
       <button class="btn btn--block btn--large" type="submit">Confirm booking</button>
       <p class="form__status" data-status role="status" aria-live="polite"></p>
     </form>`;
@@ -289,7 +290,7 @@ async function submit(form) {
       location: online() ? 'online' : d.location,
       address: online() || d.location === 'gym' ? '' : d.address.trim(),
       notes: d.notes?.trim() || '',
-      ref: readStoredRef(),
+      ref: currentRef(),
       consent: true,
       website: new FormData(form).get('website') || '',
     });

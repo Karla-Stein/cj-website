@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="description" content="How booking, moving and cancelling a 1-to-1 session with CJ works." />
+    <title>Booking &amp; cancellation policy | CJ</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header class="nav is-solid">
+      <div class="nav__inner">
+        <a class="wordmark" href="/">CJ<span>.</span></a>
+        <a class="btn btn--small" href="/#book" data-book>Book a Session</a>
+      </div>
+    </header>
+
+    <!-- DRAFT: have this checked before launch, and again before deposits are introduced.
+         [data-rule] values are filled live from the admin's Booking rules (src/policy.js);
+         the numbers written here are the fallback if that can't load. -->
+    <main class="legal">
+      <p class="eyebrow eyebrow--accent">Booking</p>
+      <h1 class="section-title">Booking &amp; cancellation policy<span class="accent">.</span></h1>
+      <p class="legal__updated">Last updated: 30 November 2026</p>
+
+      <p class="legal__lead">Simple rules, so your session and everyone else's run on time. The short version: you can move or cancel online until <strong><span data-rule="change_notice_hours">24 hours</span> before</strong> your session. After that, or if you don't show up, the session is charged in full.</p>
+
+      <h2>Booking</h2>
+      <ul>
+        <li>When you book on this site, your session is <strong>confirmed straight away</strong> and you get a confirmation email.</li>
+        <li>Each email has a link to <strong>manage your booking</strong>: see it, move it or cancel it.</li>
+        <li>You'll get a <strong>reminder</strong> by email before your last chance to change your booking, so you have time to rearrange.</li>
+        <li>CJ will confirm the exact meeting point before your session.</li>
+      </ul>
+
+      <h2>Moving or cancelling</h2>
+      <ul>
+        <li><strong>Up to <span data-rule="change_notice_hours">24 hours</span> before</strong> your session: move or cancel free of charge, online, through the link in your email.</li>
+        <li><strong>Later than that:</strong> online changes close. Reply to your confirmation email and CJ will see what's possible, but the late-cancellation rule below applies.</li>
+        <li>Every change is confirmed by email.</li>
+      </ul>
+
+      <h2>Late cancellations and no-shows</h2>
+      <p>If you cancel later than <span data-rule="change_notice_hours">24 hours</span> before your session, or don't turn up, the <strong>session is charged in full</strong>. That time was kept free for you and can't be offered to anyone else at short notice.</p>
+
+      <h2>Running late</h2>
+      <p>Sessions start and end at the booked time. If you're late, the session still ends on time, so the next client isn't kept waiting.</p>
+
+      <h2>If CJ has to cancel</h2>
+      <p>If CJ ever has to cancel or move your session, you'll be told as early as possible by email, and you can choose a <strong>free new time</strong> or a <strong>full refund</strong> of anything you've paid for that session.</p>
+
+      <h2>Payment</h2>
+      <p>There's no online payment at the moment. TODO: how and when sessions are paid (for example cash or bank transfer, before or after the session), and the prices.</p>
+
+      <h2>Your rights as a consumer</h2>
+      <p>Because sessions are booked for a specific date and time, the 14-day right of withdrawal for distance contracts doesn't apply (Article 103(l) of Spain's consumer law, TRLGDCU, based on the EU Consumer Rights Directive). Use the free changes above instead. Your other statutory rights aren't affected.</p>
+
+      <h2>Questions</h2>
+      <p>Reply to any of your booking emails, or email <a href="mailto:TODO@example.com">TODO: contact email</a>.</p>
+      <p>Operated by TODO: CJ's full legal or business name, TODO: address.</p>
+
+      <p class="legal__links"><a class="text-link" href="/privacy.html">Privacy notice</a></p>
+    </main>
+
+    <script type="module" src="/src/policy.js"></script>
+  </body>
+</html>

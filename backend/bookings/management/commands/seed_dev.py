@@ -1,12 +1,10 @@
-"""Fill a local database with placeholder session types and weekly hours, for
-development only.
+"""Fill a local database with placeholder sessions and hours (dev only).
 
     python manage.py seed_dev
 
-Everything it creates is marked TODO: CJ's real sessions, durations, prices and
-hours replace it
-in the admin. Refuses to run with DEBUG off, so it can never touch the live
-database.
+Everything it creates is marked TODO: CJ's real sessions, durations, prices
+and hours replace it in the admin. Refuses to run with DEBUG off, so it can
+never touch the live database.
 """
 
 from datetime import time

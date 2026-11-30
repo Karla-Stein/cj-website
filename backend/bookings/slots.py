@@ -1,17 +1,17 @@
 """Work out which start times can be booked.
 
-The rules (notice, horizon, step) come from BookingRules, which CJ edits in the
-admin.
+The rules (notice, horizon, step) come from BookingRules, which CJ edits in
+the admin. A slot is offered when:
 
-A slot is offered when:
-  - it lies inside CJ's weekly hours (the whole session must fit, the buffer
+- it lies inside CJ's weekly hours (the whole session must fit; the buffer
   may run past the end),
-  - it starts at least MIN_NOTICE_HOURS from now and within HORIZON_DAYS,
-  - the session plus its buffer doesn't overlap a confirmed booking's session
-  plus buffer
-    (the same rule the database enforces), and
-  - the session doesn't overlap any time off.
-Start times sit on a grid of SLOT_STEP_MINUTES from the start of each window.
+- it starts at least the minimum notice from now and within the horizon,
+- the session plus its buffer doesn't overlap a confirmed booking's session
+  plus buffer (the same rule the database enforces), and
+- the session doesn't overlap any time off.
+
+Start times sit on a grid of the start-time step from the start of each
+window.
 """
 
 from collections import defaultdict

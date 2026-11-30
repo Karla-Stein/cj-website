@@ -680,3 +680,35 @@ class ReminderTests(BookingTestCase):
         self.assertGreater(
             self.b.start_set_at, timezone.now() - timedelta(minutes=1)
         )
+
+
+@override_settings(BOOKING={**BOOKING_RULES, "RETENTION_DAYS": 730})
+class PrivacyTests(BookingTestCase):
+    def test_rules_endpoint_matches_admin(self):
+        rules = BookingRules.load()
+        rules.change_notice_hours = 36
+        rules.save()
+        data = self.client.get("/api/booking-rules/").json()
+        self.assertEqual(data["change_notice_hours"], 36)
+        self.assertEqual(data["retention_days"], 730)
+
+    def test_bookings_deleted_after_retention(self):
+        from .retention import purge_old_bookings
+
+        old = self.book(at(self.day, 9))
+        keep = self.book(at(self.day, 11))
+        now = old.end + timedelta(days=730, minutes=1)
+        self.assertEqual(
+            purge_old_bookings(now=keep.end + timedelta(days=1)), 0
+        )
+        self.assertEqual(purge_old_bookings(now=now), 1)
+        self.assertFalse(Booking.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Booking.objects.filter(pk=keep.pk).exists())
+
+    @override_settings(SITE_URL="https://cj.example")
+    def test_client_emails_link_the_policy(self):
+        from .emails import send_booking_emails
+
+        send_booking_emails(self.book(at(self.day, 9)))
+        client = next(m for m in mail.outbox if m.to == ["ana@example.com"])
+        self.assertIn("https://cj.example/booking-policy.html", client.body)

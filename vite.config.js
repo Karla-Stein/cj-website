@@ -11,6 +11,7 @@ export default defineConfig({
         privacy: resolve(import.meta.dirname, 'privacy.html'),
         thanks: resolve(import.meta.dirname, 'thanks.html'),
         manage: resolve(import.meta.dirname, 'manage.html'),
+        bookingPolicy: resolve(import.meta.dirname, 'booking-policy.html'),
       },
     },
   },

@@ -1,26 +1,23 @@
 // Waitlist / enquiry form. The single place that knows where sign-ups go.
 // Today: Netlify Forms. Later: change submitWaitlist() to POST to the Django API.
 
-const REF_KEY = 'cj_ref';
-
 const cleanRef = (v) => (v || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
 
-export function readStoredRef() {
-  try { return cleanRef(localStorage.getItem(REF_KEY)); } catch { return ''; }
-}
-function storeRef(code) {
-  try { localStorage.setItem(REF_KEY, code); } catch { /* private mode: fine */ }
-}
+// Partner referral code from the link (e.g. https://site/?ref=HOTELNAME), kept for this visit only.
+// Nothing is stored on the device, so no cookie consent is needed (see the privacy notice).
+let ref = '';
+try {
+  ref = cleanRef(new URLSearchParams(location.search).get('ref'));
+  localStorage.removeItem('cj_ref'); // clean up what an older version of the site stored
+} catch { /* ignore */ }
 
-// Referral codes from partner links, e.g. https://site/?ref=HOTELNAME
+export const currentRef = () => ref;
+
 function initReferral(form) {
   const field = form.querySelector('[name="ref"]');
   const note = form.querySelector('[data-ref-note]');
   if (!field) return;
-  let code = '';
-  try { code = cleanRef(new URLSearchParams(location.search).get('ref')); } catch { /* ignore */ }
-  if (code) storeRef(code);
-  else code = readStoredRef();
+  const code = currentRef();
   if (!code) return;
   field.value = code;
   if (note) {

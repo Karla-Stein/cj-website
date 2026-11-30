@@ -16,6 +16,13 @@ log = logging.getLogger(__name__)
 SIGN_OFF = "See you there,\nCJ"
 
 
+def _policy():
+    return (
+        "Booking & cancellation policy: "
+        f"{settings.SITE_URL}/booking-policy.html"
+    )
+
+
 def _when(start, end):
     start, end = timezone.localtime(start), timezone.localtime(end)
     return f"{start:%A %-d %B %Y}, {start:%H:%M}–{end:%H:%M} ({start.tzinfo})"
@@ -104,7 +111,7 @@ def send_booking_emails(booking):
         # TODO: real meeting point / gym address once CJ supplies it.
         "CJ will be in touch before the session with the exact meeting "
         "point.\n\n"
-        f"{_manage(booking)}\n\n{SIGN_OFF}",
+        f"{_manage(booking)}\n\n{SIGN_OFF}\n\n{_policy()}",
         f"New booking: {booking.name}, {_short(booking.start)}",
         f"New booking\n\n{_cj_details(booking)}",
     )
@@ -119,7 +126,7 @@ def send_rescheduled_emails(booking, old_start):
         "Your session has moved.\n\n"
         f"Was: {was}\n\n"
         f"{_client_details(booking)}\n\n"
-        f"{_manage(booking)}\n\n{SIGN_OFF}",
+        f"{_manage(booking)}\n\n{SIGN_OFF}\n\n{_policy()}",
         f"Moved: {booking.name}, {was} → {now}",
         f"Booking moved by the client\n\nWas: {was}\n\n{_cj_details(booking)}",
     )
@@ -146,7 +153,7 @@ def send_reminder_email(booking, now=None):
     _send(
         booking,
         f"Reminder: your session with CJ, {_short(booking.start)}",
-        f"Hi {booking.name},\n\n{intro}\n\n{SIGN_OFF}",
+        f"Hi {booking.name},\n\n{intro}\n\n{SIGN_OFF}\n\n{_policy()}",
     )
 
 

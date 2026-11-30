@@ -10,6 +10,7 @@ admin.site.index_title = "Bookings, availability and time off"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/booking-rules/", api.booking_rules),
     path("api/session-types/", api.session_types),
     path("api/slots/", api.slots),
     path("api/bookings/", api.create_booking),

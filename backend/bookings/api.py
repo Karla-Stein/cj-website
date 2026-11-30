@@ -1,30 +1,32 @@
 """JSON API for the website.
 
-GET  /api/session-types/                         what can be booked
-GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7   free start times, grouped
-by day
-POST /api/bookings/                              book a slot (JSON body, see
-BookingForm)
-GET  /api/bookings/<token>/                      a booking, for the "manage
-your booking" page
-POST /api/bookings/<token>/cancel/               cancel it (until
-CHANGE_NOTICE_HOURS before)
-POST /api/bookings/<token>/reschedule/           move it: JSON {"start": "<ISO
-date-time>"}
+GET  /api/booking-rules/
+    The live rules, shown on the booking policy page.
+GET  /api/session-types/
+    What can be booked.
+GET  /api/slots/?type=<slug>&from=YYYY-MM-DD&days=7[&booking=<token>]
+    Free start times, grouped by day. With booking=, that booking's own time
+    doesn't count as busy (when moving it).
+POST /api/bookings/
+    Book a slot (JSON body, see BookingForm).
+GET  /api/bookings/<token>/
+    A booking, for the "manage your booking" page.
+POST /api/bookings/<token>/cancel/
+    Cancel it (until the change deadline).
+POST /api/bookings/<token>/reschedule/
+    Move it: JSON {"start": "<ISO date-time>"}.
 
-The token is the secret UUID from the client's confirmation email; it is the
-only "login" needed.
-
-Plain Django views: the API is small, so no extra framework. CSRF is off for
-these endpoints because
-they use no cookies; CORS (settings.CORS_ALLOWED_ORIGINS) limits which websites
-may call them.
+The token is the secret UUID from the client's emails; it's the only "login"
+needed. Plain Django views: the API is small, so no extra framework. CSRF is
+off for these endpoints because they use no cookies; CORS
+(settings.CORS_ALLOWED_ORIGINS) limits which websites may call them.
 """
 
 import json
 from datetime import date, timedelta
 
 from django import forms
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.http import JsonResponse
@@ -38,7 +40,7 @@ from .emails import (
     send_cancelled_emails,
     send_rescheduled_emails,
 )
-from .models import Booking, SessionType
+from .models import Booking, BookingRules, SessionType
 from .slots import available_slots, is_available
 
 MAX_DAYS = 31
@@ -73,6 +75,22 @@ def _session_type_json(st):
         "is_online": st.is_online,
         "price": str(st.price) if st.price is not None else None,
     }
+
+
+@require_GET
+def booking_rules(request):
+    """The live rules, so the booking policy page never contradicts them."""
+    rules = BookingRules.load()
+    return JsonResponse(
+        {
+            "change_notice_hours": rules.change_notice_hours,
+            "reminder_hours_before_deadline": (
+                rules.reminder_hours_before_deadline
+            ),
+            "min_notice_hours": rules.min_notice_hours,
+            "retention_days": settings.BOOKING["RETENTION_DAYS"],
+        }
+    )
 
 
 @require_GET
