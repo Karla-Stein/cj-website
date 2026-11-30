@@ -51,8 +51,7 @@ Railway's service **Settings** (set in the dashboard; Railway no longer reads `r
 |---|---|---|
 | Source | Root Directory | `/backend` (check the deploy shows Python, not node) |
 | Source | Watch Paths | `/backend/**` |
-| Build | Custom Build Command | `python manage.py collectstatic --noinput` |
-| Deploy | Custom Start Command | `python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --access-logfile -` |
+| Deploy | Custom Start Command | `python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --access-logfile -` |
 | Deploy | Healthcheck Path | `/health/` |
 | Networking | Public domain | Generate Domain |
 
