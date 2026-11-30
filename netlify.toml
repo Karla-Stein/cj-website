@@ -3,8 +3,9 @@
 [build]
   command = "npm run build"
   publish = "dist"
-  # Skip the Netlify build (and its credits) when a push only changes the Django backend.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)backend'"
+  # Skip the Netlify build (and its credits) when a push only changes the Django backend
+  # or documentation (Markdown files such as CLAUDE.md and READMEs).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)backend' ':(exclude)*.md'"
 
 [build.environment]
   NODE_VERSION = "22"
