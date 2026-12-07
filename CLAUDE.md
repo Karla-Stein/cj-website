@@ -109,7 +109,7 @@ Mobile visitors from Instagram leave if the page is slow. Treat these as require
   - Live fight commentary and streams.
 - **Drafted, need CJ's details and a legal check before launch:** `privacy.html` and `booking-policy.html` (late cancellations and no-shows charged in full; bookings deleted 2 years after the session). Keep them in sync with what the code does.
 - **DAZN partner (confirmed):** permanent PPV affiliate link https://dazn.com/cjmeeks (Awin). Shown in a slim top banner (folds away on scroll), a block in "On the mic", the footer and the mobile menu. Always labelled as an affiliate link, `rel="sponsored"`; text only, no DAZN logo until CJ's partner brand rules allow it.
-- **Socials (confirmed):** Instagram https://www.instagram.com/c_j_meeks/, YouTube https://www.youtube.com/@C_J_Meeks (also used for "Watch the streams"; confirm streams live there), TikTok https://www.tiktok.com/@c_j_meeks.
+- **Socials (confirmed):** Instagram https://www.instagram.com/c_j_meeks/, YouTube https://www.youtube.com/@C_J_Meeks, TikTok https://www.tiktok.com/@c_j_meeks, Kick https://kick.com/cjmeeks ("Watch live on Kick" in On the mic; YouTube is labelled "Breakdowns on YouTube").
 - **Missing:** logo, durations, travel buffers and prices per session type (villa/hotel and online types exist in the admin as inactive placeholders), CJ's weekly availability, prices, a domain, CJ's legal name/address/contact email for the legal pages, timeline facts (years, places, moments).
 - Don't invent facts about CJ, such as fight records, titles, gyms, prices or testimonials. Use clearly marked placeholders (`TODO:`) until real content is supplied.
 - Copy is in English. Keep in mind that Spanish could be added later, after the Marbella move.
