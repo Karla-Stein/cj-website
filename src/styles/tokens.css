@@ -75,6 +75,7 @@
   --content-max: 40rem;
   --page-max: 74rem;
   --nav-height: 3.75rem;
+  --topbar-height: 2rem;            /* DAZN banner above the nav; folds to 0 once you scroll */
 
   /* Shape & motion */
   --radius-button: 2px;
