@@ -15,25 +15,37 @@ initRing();
 initStack();
 initGlass();
 
-// Hero photo: a slow CSS camera move (see .hero__photo in main.css). The hero is sticky, so once the next
-// section has slid fully over it, pause the animation; resume when it's uncovered.
 const hero = document.querySelector('.hero');
-const next = hero?.nextElementSibling;
-if (hero && next) {
-  let queued = false;
-  const check = () => {
-    queued = false;
-    hero.classList.toggle('is-covered', next.getBoundingClientRect().top <= 0);
-  };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(check);
-      }
-    },
-    { passive: true },
-  );
-  check();
+const stage = hero?.querySelector('[data-hero-stage]');
+
+function canUse3D() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (navigator.connection?.saveData) return false;
+  try {
+    const c = document.createElement('canvas');
+    return !!c.getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+function whenIdle(fn) {
+  const run = () =>
+    'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run, { once: true });
+}
+
+if (stage && canUse3D()) {
+  whenIdle(async () => {
+    try {
+      await document.fonts.load('400 100px Anton');
+      const { initHero } = await import('./hero/liquid.js');
+      await initHero({ hero, stage, onFail: () => hero.classList.remove('is-3d') });
+    } catch (err) {
+      // Static letters stay visible; the page is never blank.
+      hero.classList.remove('is-3d');
+      console.warn('3D hero disabled:', err);
+    }
+  });
 }

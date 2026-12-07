@@ -23,7 +23,7 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 
 ## Version 1 scope (live by Christmas 2026)
 
-1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button, a secondary "Training in Marbella from March 2027? Join the waitlist" link, and a photo of CJ, black & white, full-bleed behind the text, with a slow cinematic camera move (CSS push-in + slight drift; no warping effects: a depth/parallax shader was tried and looked unprofessional). The `<picture>` is the LCP image. Images are built by `scripts/build-hero-images.mjs` (sharp: AVIF/WebP/JPEG) from `assets-src/cj-hero.jpg`. The current photo (IMG_0713) is a low-res stand-in: swap in the sharp original and re-run the script.
+1. **Hero:** a big two-line display headline in the style of the reference ("20 years. / Real fights.", wording to be confirmed), the **Book a Session** button, a secondary "Training in Marbella from March 2027? Join the waitlist" link, and the solid "CJ." mark with a liquid ripple on hover or touch (WebGL, lazy-loaded).
 2. **Sticky nav:** wordmark plus a compact Book a Session button.
 3. **About CJ:** real bio, a stats grid and real photos.
 4. **Offers ("Pick your corner"):** private 1-to-1 training (villa, hotel or gym), fight camps (spring 2027), online coaching, and "In your corner" (fight prep and cornering). Each card has a clear next step: Book a Session where it can be booked now, otherwise the waitlist with the interest pre-selected.
@@ -61,8 +61,8 @@ Don't add payment or shop code until that phase starts.
 
 ## Stack and constraints
 
-- **Vite** with **vanilla JavaScript**. No front-end framework.
-- Plain HTML and CSS for content and layout. three.js is the choice for any future 3D scene, but nothing on the page uses it today, so it isn't installed.
+- **Vite** with **vanilla JavaScript** and **three.js**. No front-end framework.
+- Plain HTML and CSS for content and layout. three.js only for the 3D elements.
 - Use `npm run dev` for development and `npm run build` for the production build.
 - **Back end:** Django + Postgres in `backend/` (see Booking backend).
 - **Hosting:** Netlify for the static site (with Netlify Forms for the waitlist); Railway + Neon for the backend. Each push to `main` costs Netlify deploy credits, so batch pushes.

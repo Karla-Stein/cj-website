@@ -334,71 +334,60 @@ html.menu-open { overflow: hidden; }
   min-height: 100svh;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  align-items: end;
   padding: calc(var(--topbar-height) + var(--nav-height) + env(safe-area-inset-top)) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
   overflow: hidden;
-  touch-action: pan-y;              /* vertical scroll always works over the photo */
+  touch-action: pan-y;              /* vertical scroll always works over the letters */
   isolation: isolate;
 }
 
-/* ---------- Hero photo: full-bleed, black & white (baked into the images), text on a dark gradient ----------
-   Motion is a slow cinematic camera move on the whole photo (push-in + a slight drift): nothing warps.
-   --hero-focus = which part of the photo stays in view when it's cropped (CJ, slightly left of centre). */
-.hero { --hero-focus: 32% 22%; }
-.hero__media {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: var(--color-bg);
-}
-.hero__media picture,
-.hero__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hero__photo {
-  object-fit: cover;
-  object-position: var(--hero-focus);
-  transform: scale(1.04);
-  transform-origin: var(--hero-focus);
-}
-/* Readability: darker towards the bottom where the headline and button sit, and a touch at the top for the nav */
-.hero__media::after {
+/* Soft glow for depth; static, costs nothing per frame */
+.hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   background:
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%),
-    linear-gradient(to top, var(--color-bg) 4%, rgba(10, 10, 10, 0.9) 34%, rgba(10, 10, 10, 0.35) 62%, rgba(10, 10, 10, 0.15) 100%);
-}
-/* A transform-only animation runs on the GPU: no repaints, negligible battery. Paused once the next
-   section has fully covered the (sticky) hero; off for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero__photo {
-    /* 1) settle in from a slight zoom on load, so the motion is noticed straight away;
-       2) then a slow push-in and drift, back and forth */
-    animation:
-      hero-settle 2.4s var(--ease-out) both,
-      hero-camera 20s ease-in-out 2.4s infinite alternate;
-    will-change: transform;
-  }
-  .hero.is-covered .hero__photo { animation-play-state: paused; }
-}
-@keyframes hero-settle {
-  from { transform: scale(1.16) translate3d(1.5%, 1%, 0); }
-  to   { transform: scale(1.04) translate3d(0, 0, 0); }
-}
-@keyframes hero-camera {
-  from { transform: scale(1.04) translate3d(0, 0, 0); }
-  to   { transform: scale(1.16) translate3d(-2.5%, -1.5%, 0); }
+    radial-gradient(70% 45% at 70% 25%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%),
+    radial-gradient(120% 70% at 50% 35%, var(--color-bg-raised) 0%, var(--color-bg) 70%);
 }
 
+.hero__stage {
+  position: relative;
+  min-height: 7rem;
+  display: grid;
+  place-items: center;
+}
+
+/* Static solid letters: shown until the 3D loads and whenever it can't; the particle version samples this size */
+.hero__mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(48vw, 24svh, 20rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--color-particle);
+  user-select: none;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+.hero__mark span { color: var(--color-accent); }
+
+.hero__canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) * -1);   /* bleed to the screen edges so the liquid isn't clipped */
+  width: calc(100% + var(--gutter) * 2);
+  height: 100%;
+  pointer-events: none;             /* never intercepts taps */
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.hero.is-3d .hero__canvas { opacity: 1; }
+.hero.is-3d .hero__mark { opacity: 0; }
+
 .hero__content {
-  grid-row: 2;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -1353,5 +1342,5 @@ main > section > .wrap { position: relative; z-index: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .nav { transition: none; }
+  .hero__mark, .hero__canvas, .btn, .nav { transition: none; }
 }
