@@ -49,7 +49,11 @@ def save_scaled(mask, width, height, path):
         )
     )
     context = Quartz.CIContext.contextWithOptions_(None)
-    ok, error = context.writePNGRepresentationOfImage_toURL_format_colorSpace_options_error_(  # noqa: E501
+    write_png = getattr(
+        context,
+        "writePNGRepresentationOfImage_toURL_format_colorSpace_options_error_",
+    )
+    ok, error = write_png(
         scaled,
         NSURL.fileURLWithPath_(path),
         Quartz.kCIFormatL8,
