@@ -344,14 +344,22 @@ html.menu-open { overflow: hidden; }
    section has fully covered the (sticky) hero; off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   .hero__photo {
-    animation: hero-camera 28s ease-in-out infinite alternate;
+    /* 1) settle in from a slight zoom on load, so the motion is noticed straight away;
+       2) then a slow push-in and drift, back and forth */
+    animation:
+      hero-settle 2.4s var(--ease-out) both,
+      hero-camera 20s ease-in-out 2.4s infinite alternate;
     will-change: transform;
   }
   .hero.is-covered .hero__photo { animation-play-state: paused; }
 }
+@keyframes hero-settle {
+  from { transform: scale(1.16) translate3d(1.5%, 1%, 0); }
+  to   { transform: scale(1.04) translate3d(0, 0, 0); }
+}
 @keyframes hero-camera {
   from { transform: scale(1.04) translate3d(0, 0, 0); }
-  to   { transform: scale(1.1) translate3d(-1.2%, -0.8%, 0); }
+  to   { transform: scale(1.16) translate3d(-2.5%, -1.5%, 0); }
 }
 
 .hero__content {
