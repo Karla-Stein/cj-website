@@ -299,60 +299,64 @@ html.menu-open { overflow: hidden; }
   min-height: 100svh;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
   padding: calc(var(--nav-height) + env(safe-area-inset-top)) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
   overflow: hidden;
-  touch-action: pan-y;              /* vertical scroll always works over the letters */
+  touch-action: pan-y;              /* vertical scroll always works over the photo */
   isolation: isolate;
 }
 
-/* Soft glow for depth; static, costs nothing per frame */
-.hero::before {
-  content: "";
+/* ---------- Hero photo: full-bleed, black & white (baked into the images), text on a dark gradient ----------
+   The <img> is the LCP image and the fallback; src/hero/living-photo.js fades a WebGL depth effect over it.
+   --hero-focus = which part of the photo stays in view when it's cropped (CJ, slightly left of centre). */
+.hero { --hero-focus: 32% 22%; }
+.hero__media {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(70% 45% at 70% 25%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%),
-    radial-gradient(120% 70% at 50% 35%, var(--color-bg-raised) 0%, var(--color-bg) 70%);
+  overflow: hidden;
+  background: var(--color-bg);
 }
-
-.hero__stage {
-  position: relative;
-  min-height: 7rem;
-  display: grid;
-  place-items: center;
-}
-
-/* Static solid letters: shown until the 3D loads and whenever it can't; the particle version samples this size */
-.hero__mark {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: min(48vw, 24svh, 20rem);
-  line-height: 0.9;
-  letter-spacing: 0.02em;
-  color: var(--color-particle);
-  user-select: none;
-  transition: opacity var(--dur-reveal) var(--ease-out);
-}
-.hero__mark span { color: var(--color-accent); }
-
+.hero__media picture,
+.hero__photo,
 .hero__canvas {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--gutter) * -1);   /* bleed to the screen edges so the liquid isn't clipped */
-  width: calc(100% + var(--gutter) * 2);
+  inset: 0;
+  width: 100%;
   height: 100%;
-  pointer-events: none;             /* never intercepts taps */
+}
+.hero__photo {
+  object-fit: cover;
+  object-position: var(--hero-focus);
+  transform: scale(1.05);           /* same framing the depth effect starts from, so the fade is seamless */
+  transform-origin: var(--hero-focus);
+}
+/* Readability: darker towards the bottom where the headline and button sit, and a touch at the top for the nav */
+.hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%),
+    linear-gradient(to top, var(--color-bg) 4%, rgba(10, 10, 10, 0.9) 34%, rgba(10, 10, 10, 0.35) 62%, rgba(10, 10, 10, 0.15) 100%);
+}
+.hero__canvas {
+  pointer-events: none;
   opacity: 0;
   transition: opacity var(--dur-reveal) var(--ease-out);
 }
+.hero.is-living .hero__canvas { opacity: 1; }
 
-.hero.is-3d .hero__canvas { opacity: 1; }
-.hero.is-3d .hero__mark { opacity: 0; }
+/* Without WebGL: a slow CSS push-in instead (off for reduced motion, and once the WebGL effect runs) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__photo { animation: hero-push 24s ease-in-out infinite alternate; }
+  .hero.is-living .hero__photo { animation: none; }
+}
+@keyframes hero-push { to { transform: scale(1.09); } }
 
 .hero__content {
+  grid-row: 2;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -1293,5 +1297,5 @@ main > section > .wrap { position: relative; z-index: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__mark, .hero__canvas, .btn, .nav { transition: none; }
+  .hero__canvas, .btn, .nav { transition: none; }
 }

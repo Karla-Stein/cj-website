@@ -19,8 +19,6 @@ function rewrite(req, _res, next) {
 export default defineConfig({
   plugins: [shortManageLinks],
   build: {
-    // three.js lives in its own lazily-imported chunk (~130 kB gzip), never in the initial bundle.
-    chunkSizeWarningLimit: 600,
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),

@@ -15,15 +15,18 @@ initRing();
 initStack();
 initGlass();
 
+// Hero "living photo": the static photo is the page's first paint (and the fallback). Once the page is
+// idle and the photo has decoded, the WebGL depth effect fades in over it. Skipped for reduced motion,
+// Save-Data, or when WebGL2 isn't available.
 const hero = document.querySelector('.hero');
-const stage = hero?.querySelector('[data-hero-stage]');
+const media = hero?.querySelector('[data-hero-media]');
+const photo = hero?.querySelector('[data-hero-photo]');
 
 function canUse3D() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   if (navigator.connection?.saveData) return false;
   try {
-    const c = document.createElement('canvas');
-    return !!c.getContext('webgl2');
+    return !!document.createElement('canvas').getContext('webgl2');
   } catch {
     return false;
   }
@@ -36,16 +39,17 @@ function whenIdle(fn) {
   else window.addEventListener('load', run, { once: true });
 }
 
-if (stage && canUse3D()) {
+if (media && photo && canUse3D()) {
   whenIdle(async () => {
     try {
-      await document.fonts.load('400 100px Anton');
-      const { initHero } = await import('./hero/liquid.js');
-      await initHero({ hero, stage, onFail: () => hero.classList.remove('is-3d') });
+      await photo.decode();
+      const { initLivingPhoto } = await import('./hero/living-photo.js');
+      await initLivingPhoto({ hero, media, photo, onFail: () => hero.classList.remove('is-living') });
     } catch (err) {
-      // Static letters stay visible; the page is never blank.
-      hero.classList.remove('is-3d');
-      console.warn('3D hero disabled:', err);
+      // The static photo stays: the page is never blank.
+      hero.classList.remove('is-living');
+      hero.querySelector('.hero__canvas')?.remove();
+      console.warn('Living photo disabled:', err);
     }
   });
 }

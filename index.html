@@ -53,9 +53,18 @@
     <main id="main">
       <!-- ============ HERO ============ -->
       <section class="hero" data-stack id="top" aria-labelledby="hero-title">
-        <div class="hero__stage" data-hero-stage>
-          <p class="hero__mark" aria-hidden="true">CJ<span>.</span></p>
-          <!-- three.js canvas is inserted here lazily -->
+        <!-- The photo is the LCP image: not lazy, high priority. src/hero/living-photo.js adds the depth
+             effect on top once the page is idle; without WebGL or with reduced motion the photo stays as is.
+             Images are built by scripts/build-hero-images.mjs (TODO: swap in the sharp original). -->
+        <div class="hero__media" data-hero-media>
+          <picture>
+            <source type="image/avif" srcset="/src/assets/hero/cj-hero-640.avif 640w, /src/assets/hero/cj-hero-883.avif 883w" sizes="100vw" />
+            <source type="image/webp" srcset="/src/assets/hero/cj-hero-640.webp 640w, /src/assets/hero/cj-hero-883.webp 883w" sizes="100vw" />
+            <img class="hero__photo" data-hero-photo src="/src/assets/hero/cj-hero-883.jpg"
+              srcset="/src/assets/hero/cj-hero-640.jpg 640w, /src/assets/hero/cj-hero-883.jpg 883w" sizes="100vw"
+              width="883" height="874" fetchpriority="high" decoding="async"
+              alt="CJ holding pads for a client during a 1-to-1 session in the ring" />
+          </picture>
         </div>
 
         <div class="hero__content">
