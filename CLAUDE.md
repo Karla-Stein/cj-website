@@ -55,6 +55,7 @@ If Christmas gets tight, ship sections 1–4, 8, 9 and 10 first. Partners, comme
 
 - **Early January 2027:** gallery, video and FAQ. Import the waitlist from the Netlify Forms CSV export into Django.
 - **Then:** team and group sessions, **Stripe** payments, then a **digital product shop** (e.g. training programs) on the same Django backend.
+- **Stripe (prepared, not built):** a **deposit on every bookable session** via Stripe Checkout; refunds follow the booking policy. Build plan, open decisions (deposit amounts, VAT, invoices) and go-live texts are in `docs/stripe-plan.md`. Policy pages say "no online payment" until go-live.
 - **After the move:** possibly a Spanish version.
 
 Don't add payment or shop code until that phase starts.
