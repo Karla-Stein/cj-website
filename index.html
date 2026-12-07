@@ -53,9 +53,9 @@
     <main id="main">
       <!-- ============ HERO ============ -->
       <section class="hero" data-stack id="top" aria-labelledby="hero-title">
-        <!-- The photo is the LCP image: not lazy, high priority. src/hero/living-photo.js adds the depth
-             effect on top once the page is idle; without WebGL or with reduced motion the photo stays as is.
-             Images are built by scripts/build-hero-images.mjs (TODO: swap in the sharp original). -->
+        <!-- The photo is the LCP image: not lazy, high priority. A slow CSS camera move animates it
+             (off for reduced motion). Images are built by scripts/build-hero-images.mjs
+             (TODO: swap in the sharp original). -->
         <div class="hero__media" data-hero-media>
           <picture>
             <source type="image/avif" srcset="/src/assets/hero/cj-hero-640.avif 640w, /src/assets/hero/cj-hero-883.avif 883w" sizes="100vw" />

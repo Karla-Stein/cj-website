@@ -307,7 +307,7 @@ html.menu-open { overflow: hidden; }
 }
 
 /* ---------- Hero photo: full-bleed, black & white (baked into the images), text on a dark gradient ----------
-   The <img> is the LCP image and the fallback; src/hero/living-photo.js fades a WebGL depth effect over it.
+   Motion is a slow cinematic camera move on the whole photo (push-in + a slight drift): nothing warps.
    --hero-focus = which part of the photo stays in view when it's cropped (CJ, slightly left of centre). */
 .hero { --hero-focus: 32% 22%; }
 .hero__media {
@@ -318,8 +318,7 @@ html.menu-open { overflow: hidden; }
   background: var(--color-bg);
 }
 .hero__media picture,
-.hero__photo,
-.hero__canvas {
+.hero__photo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -328,7 +327,7 @@ html.menu-open { overflow: hidden; }
 .hero__photo {
   object-fit: cover;
   object-position: var(--hero-focus);
-  transform: scale(1.05);           /* same framing the depth effect starts from, so the fade is seamless */
+  transform: scale(1.04);
   transform-origin: var(--hero-focus);
 }
 /* Readability: darker towards the bottom where the headline and button sit, and a touch at the top for the nav */
@@ -341,19 +340,19 @@ html.menu-open { overflow: hidden; }
     linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 18%),
     linear-gradient(to top, var(--color-bg) 4%, rgba(10, 10, 10, 0.9) 34%, rgba(10, 10, 10, 0.35) 62%, rgba(10, 10, 10, 0.15) 100%);
 }
-.hero__canvas {
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-reveal) var(--ease-out);
-}
-.hero.is-living .hero__canvas { opacity: 1; }
-
-/* Without WebGL: a slow CSS push-in instead (off for reduced motion, and once the WebGL effect runs) */
+/* A transform-only animation runs on the GPU: no repaints, negligible battery. Paused once the next
+   section has fully covered the (sticky) hero; off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__photo { animation: hero-push 24s ease-in-out infinite alternate; }
-  .hero.is-living .hero__photo { animation: none; }
+  .hero__photo {
+    animation: hero-camera 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .hero.is-covered .hero__photo { animation-play-state: paused; }
 }
-@keyframes hero-push { to { transform: scale(1.09); } }
+@keyframes hero-camera {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to   { transform: scale(1.1) translate3d(-1.2%, -0.8%, 0); }
+}
 
 .hero__content {
   grid-row: 2;
@@ -1297,5 +1296,5 @@ main > section > .wrap { position: relative; z-index: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__canvas, .btn, .nav { transition: none; }
+  .btn, .nav { transition: none; }
 }
