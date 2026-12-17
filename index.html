@@ -103,8 +103,10 @@
           </div>
 
           <figure class="photo photo--portrait reveal">
-            <!-- TODO: real photo of CJ (AVIF/WebP + srcset, loading="lazy") -->
-            <div class="photo__ph"><span>CJ</span><em>TODO: portrait photo</em></div>
+            <picture>
+              <source type="image/avif" srcset="/images/cj-portrait-360.avif 360w, /images/cj-portrait-520.avif 520w" sizes="(min-width: 54rem) 40vw, 90vw" />
+              <img src="/images/cj-portrait-520.webp" srcset="/images/cj-portrait-360.webp 360w, /images/cj-portrait-520.webp 520w" sizes="(min-width: 54rem) 40vw, 90vw" width="520" height="650" loading="lazy" decoding="async" alt="CJ sitting on top of the cage after a fight, one finger raised to the crowd" />
+            </picture>
           </figure>
 
           <dl class="stats glass reveal">
