@@ -1,5 +1,6 @@
 // Shared by the booking sheet and the manage page: formatting helpers, the day & time picker,
 // and the "add to calendar" file. Times are always shown in CJ's time zone (sent by the API).
+import { CURRENCY } from '../config.js';
 import { getSlots } from './api.js';
 
 const DAYS_PER_FETCH = 14;
@@ -12,7 +13,7 @@ export const esc = (s) =>
 const PLACE_LABELS = { gym: 'At the gym', away: 'At your villa or hotel', online: 'Online' };
 export const placeLabel = (st) => PLACE_LABELS[st.place] || '';
 
-export const durationLabel = (st) => `${st.duration_minutes} min${st.price ? ` · €${Number(st.price).toFixed(0)}` : ''}`;
+export const durationLabel = (st) => `${st.duration_minutes} min${st.price ? ` · ${CURRENCY}${Number(st.price).toFixed(0)}` : ''}`;
 
 // A calendar date "YYYY-MM-DD" (already in CJ's zone): format in UTC so it never shifts.
 export const dayParts = (isoDate) => {
