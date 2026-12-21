@@ -25,6 +25,7 @@
         <nav class="nav__links" aria-label="Sections">
           <a href="#about">About</a>
           <a href="#train">Train</a>
+          <a href="#courses">Courses</a>
           <a href="#partners">Work with CJ</a>
           <a href="#media">On the mic</a>
           <a href="#waitlist">Waitlist</a>
@@ -43,10 +44,11 @@
       <nav class="menu__links" aria-label="Sections">
         <a href="#about"><small>01</small>About</a>
         <a href="#train"><small>02</small>Train</a>
-        <a href="#story"><small>03</small>Story</a>
-        <a href="#partners"><small>04</small>Work with CJ</a>
-        <a href="#media"><small>05</small>On the mic</a>
-        <a href="#waitlist"><small>06</small>Waitlist</a>
+        <a href="#courses"><small>03</small>Courses</a>
+        <a href="#story"><small>04</small>Story</a>
+        <a href="#partners"><small>05</small>Work with CJ</a>
+        <a href="#media"><small>06</small>On the mic</a>
+        <a href="#waitlist"><small>07</small>Waitlist</a>
       </nav>
       <div class="menu__foot">
         <a class="btn btn--block" data-book href="#book">Book a Session</a>
@@ -180,6 +182,35 @@
               <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight prep &amp; cornering">Get fight ready</a>
             </article>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ COURSES ============ -->
+      <section class="section section--tight" id="courses" aria-labelledby="courses-title">
+        <div class="wrap">
+          <p class="eyebrow reveal">Online courses</p>
+          <h2 class="section-title reveal" id="courses-title">Learn at<br />your own pace.</h2>
+          <p class="body-copy reveal">Video lessons with CJ, to watch whenever it suits you.</p>
+
+          <article class="card glass course reveal">
+            <picture class="course__thumb">
+              <source type="image/avif" srcset="/images/course-striking-foundations-640.avif 640w, /images/course-striking-foundations-1280.avif 1280w" sizes="(min-width: 54rem) 55vw, 90vw" />
+              <img src="/images/course-striking-foundations-1280.webp" srcset="/images/course-striking-foundations-640.webp 640w, /images/course-striking-foundations-1280.webp 1280w" sizes="(min-width: 54rem) 55vw, 90vw" width="1280" height="720" loading="lazy" decoding="async" alt="Striking Foundations, an online course with CJ Meeks" />
+            </picture>
+            <div class="course__body">
+              <span class="pill">Coming soon</span>
+              <h3 class="card__title">Striking Foundations</h3>
+              <!-- TODO: what the course covers, who it's for, number of lessons, price -->
+              <ul class="slash-list">
+                <li>Pre-recorded video lessons</li>
+                <li>Learn at your own pace</li>
+              </ul>
+              <!-- When the course is live: replace this span with
+                   <a class="btn btn--block" href="ACADEMY_OS_COURSE_LINK" data-course>Get the course</a> -->
+              <span class="btn btn--ghost btn--block btn--soon" aria-disabled="true">Courses coming soon</span>
+              <a class="text-link card__alt" href="#waitlist" data-interest="Online courses">Get notified when it launches</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -371,6 +402,7 @@
                 <option>Private training in Marbella</option>
                 <option>Fight camp</option>
                 <option>Online coaching</option>
+                <option>Online courses</option>
                 <option>Fight prep &amp; cornering</option>
                 <option>Team session</option>
                 <option>Hotel or villa partnership</option>
