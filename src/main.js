@@ -40,10 +40,11 @@ if (stage && canUse3D()) {
   whenIdle(async () => {
     try {
       await document.fonts.load('400 100px Anton');
-      const { initHero } = await import('./hero/liquid.js');
-      // Let the CSS letter intro finish first; allSettled, because a cancelled animation rejects.
-      await Promise.allSettled(stage.getAnimations({ subtree: true }).map((a) => a.finished));
-      await initHero({ hero, stage, onFail: () => hero.classList.remove('is-3d') });
+      const { initHero, loadPhoto } = await import('./hero/liquid.js');
+      // Fetch the photo while the CSS letter intro finishes; allSettled, because a cancelled animation rejects.
+      const intro = Promise.allSettled(stage.getAnimations({ subtree: true }).map((a) => a.finished));
+      const [photo] = await Promise.all([loadPhoto(), intro]);
+      await initHero({ hero, stage, photo, onFail: () => hero.classList.remove('is-3d') });
     } catch (err) {
       // Static letters stay visible; the page is never blank.
       hero.classList.remove('is-3d');

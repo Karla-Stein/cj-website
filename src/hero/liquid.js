@@ -1,10 +1,12 @@
 // Liquid "CJ." hero. Loaded lazily by main.js via dynamic import().
-// At rest the mark is solid and nothing renders. Moving the pointer (or a finger) over the hero leaves
-// a short trail; a fragment shader bends the text around it: it drags along the motion, ripples outward
-// and splits colour slightly at the edges, then settles back to solid and the render loop stops.
-// One full-screen quad, one texture, no per-frame allocations.
+// At rest the mark is solid and nothing renders. A swipe opens liquid holes in the letters that show a
+// photo of CJ behind them; small drops fly off and fall, then it all melts closed and the loop stops.
+// One swipe plays by itself after the intro, so phone visitors see the effect without touching anything.
+// How: blobs are drawn on a small 2D canvas (alpha = hole strength, red/green = direction of the swipe);
+// the shader wobbles that map, cuts it at a threshold for a liquid edge, and mixes letters and photo.
 import {
   CanvasTexture,
+  Color,
   LinearFilter,
   Mesh,
   OrthographicCamera,
@@ -12,6 +14,8 @@ import {
   SRGBColorSpace,
   Scene,
   ShaderMaterial,
+  Texture,
+  Vector2,
   Vector4,
   WebGLRenderer,
 } from 'three';
@@ -20,13 +24,17 @@ const MAIN = 'CJ';
 const ACCENT = '.'; // drawn in the accent colour, like the nav wordmark
 const FONT = 'Anton, Impact, sans-serif';
 
-// Tuning. Distances are in units of the canvas height.
-const TRAIL = 20; // trail points kept (ring buffer)
-const LIFETIME = 1.1; // s a trail point lasts
-const RADIUS = 0.2; // reach of each point
-const DRAG = 0.012; // how far the liquid follows the pointer's motion
-const RIPPLE = 0.012; // ripple strength
-const MAX_SPEED = 8; // cap on pointer speed (heights per second)
+const PHOTO = '/images/story-2-768.webp'; // also used by the story ring, so it is only downloaded once
+const PHOTO_ASPECT = 768 / 960;
+const PHOTO_FOCUS = 0.36; // height in the photo (0 top, 1 bottom) that sits in the middle of the stage
+
+// Tuning
+const MAP_SCALE = 0.35; // blob map resolution relative to css px
+const MAX_BLOBS = 90;
+const BLOB_LIFE = 1.5; // s until a blob has melted closed
+const DROP_LIFE = 0.9; // s
+const GRAVITY = 700; // css px / s²
+const AUTO_TIME = 1.3; // s the automatic swipe takes
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -37,37 +45,41 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  #define TRAIL ${TRAIL}
-  uniform sampler2D uMap;
+  uniform sampler2D uMap;          // the letters
+  uniform sampler2D uBlobs;
+  uniform sampler2D uPhoto;
+  uniform vec4 uPhotoRect;         // xy: bottom-left corner, zw: size (canvas uv)
+  uniform vec2 uFade;              // soft photo edge (canvas uv)
+  uniform vec3 uRim;
   uniform float uAspect;           // canvas width / height
   uniform float uTime;
-  uniform float uEnergy;           // 0 at rest … 1 fully disturbed
-  uniform vec4 uTrail[TRAIL];      // xy: position (uv), zw: velocity (heights / s)
-  uniform float uLife[TRAIL];      // 1 new … 0 gone
   varying vec2 vUv;
 
   void main() {
-    vec2 offset = vec2(0.0);       // in height units; x is converted back to uv at the end
-    for (int i = 0; i < TRAIL; i++) {
-      float life = uLife[i];
-      if (life <= 0.001) continue;
-      vec2 d = vUv - uTrail[i].xy;
-      d.x *= uAspect;
-      float dist = length(d);
-      float w = exp(-(dist * dist) / ${(RADIUS * RADIUS).toFixed(4)}) * life;
-      offset -= uTrail[i].zw * w * ${DRAG.toFixed(4)};                       // drag along the motion
-      float ring = sin(dist * 55.0 - (1.0 - life) * 14.0);                    // rings spreading outward
-      offset += (d / max(dist, 1e-4)) * ring * w * ${RIPPLE.toFixed(4)};
-    }
-    offset += vec2(sin(vUv.y * 18.0 + uTime * 3.0), cos(vUv.x * 14.0 + uTime * 2.5)) * 0.002 * uEnergy;
-    offset.x /= uAspect;
+    vec2 p = vec2(vUv.x * uAspect, vUv.y);
+    vec2 wobble = vec2(
+      sin(p.y * 13.0 + uTime * 2.1) + sin(p.y * 29.0 - p.x * 9.0 - uTime * 1.6) * 0.5,
+      sin(p.x * 12.0 - uTime * 1.9) + sin(p.x * 27.0 + p.y * 11.0 + uTime * 1.4) * 0.5
+    ) * 0.014;
+    vec4 blob = texture2D(uBlobs, vUv + wobble / vec2(uAspect, 1.0));
+    float hole = smoothstep(0.40, 0.46, blob.a);
+    float rim = smoothstep(0.33, 0.40, blob.a) * (1.0 - hole);
 
-    vec2 suv = vUv + offset;
-    vec2 split = vec2(min(length(offset) * 0.12, 0.003), 0.0); // faint colour split where the liquid moves
-    vec4 c = texture2D(uMap, suv);
-    float r = texture2D(uMap, suv + split).r;
-    float b = texture2D(uMap, suv - split).b;
-    gl_FragColor = vec4(r, c.g, b, c.a);            // premultiplied colour from the texture
+    // Letters smear along the swipe around the hole. Canvas y points down, uv y points up.
+    vec2 dir = (blob.rg - 0.5) * vec2(2.0, -2.0) * smoothstep(0.03, 0.42, blob.a);
+    vec4 letters = texture2D(uMap, vUv - dir * vec2(0.12 / uAspect, 0.12));
+
+    // The photo fades out at its own sides and at the top and bottom of the canvas.
+    vec2 q = (vUv - uPhotoRect.xy) / uPhotoRect.zw;
+    vec2 lo = max(uPhotoRect.xy, vec2(0.0));
+    vec2 hi = min(uPhotoRect.xy + uPhotoRect.zw, vec2(1.0));
+    vec2 edge = smoothstep(vec2(0.0), uFade, vUv - lo) * smoothstep(vec2(0.0), uFade, hi - vUv);
+    float show = edge.x * edge.y;
+    vec4 photo = vec4(texture2D(uPhoto, q).rgb * show, show);
+
+    vec4 c = mix(letters, photo, hole);
+    c = mix(c, vec4(uRim, 1.0), rim * show * 0.85);
+    gl_FragColor = c;              // premultiplied
     #include <colorspace_fragment>
   }
 `;
@@ -78,7 +90,14 @@ function tier() {
   return { maxDpr: mobile && low ? 1.5 : 2 };
 }
 
-export async function initHero({ hero, stage, onFail }) {
+export async function loadPhoto() {
+  const img = new Image();
+  img.src = PHOTO;
+  await img.decode();
+  return img;
+}
+
+export async function initHero({ hero, stage, photo, onFail }) {
   const dpr = Math.min(window.devicePixelRatio || 1, tier().maxDpr);
   const mark = stage.querySelector('.hero__mark');
   const css = getComputedStyle(document.documentElement);
@@ -97,18 +116,23 @@ export async function initHero({ hero, stage, onFail }) {
 
   const scene = new Scene();
   const camera = new OrthographicCamera();
-  const trail = Array.from({ length: TRAIL }, () => new Vector4());
-  const life = new Float32Array(TRAIL);
+  const blobCanvas = document.createElement('canvas');
+  const blobCtx = blobCanvas.getContext('2d');
+  const photoTexture = new Texture(photo);
+  photoTexture.colorSpace = SRGBColorSpace;
+  photoTexture.needsUpdate = true;
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
     uniforms: {
       uMap: { value: null },
-      uAspect: { value: width / height },
+      uBlobs: { value: null },
+      uPhoto: { value: photoTexture },
+      uPhotoRect: { value: new Vector4() },
+      uFade: { value: new Vector2() },
+      uRim: { value: new Color(accentColor) },
+      uAspect: { value: 1 },
       uTime: { value: 0 },
-      uEnergy: { value: 0 },
-      uTrail: { value: trail },
-      uLife: { value: life },
     },
     transparent: true,
     premultipliedAlpha: true, // pairs with the premultiplied texture: no dark fringe on the glyph edges
@@ -160,53 +184,135 @@ export async function initHero({ hero, stage, onFail }) {
     material.uniforms.uMap.value = texture;
   }
 
-  // ---------- Pointer → trail ----------
-  let rect = canvas.getBoundingClientRect();
-  const pointer = { x: 0, y: 0, vx: 0, vy: 0, t: 0, inside: false, moved: false };
-  let head = 0;
+  // ---------- Sizes that depend on the canvas ----------
+  let blobTexture = null;
+  let radius = 0;
+  let photoWidth = 0;
+  function layout() {
+    blobCanvas.width = Math.max(2, Math.round(width * MAP_SCALE));
+    blobCanvas.height = Math.max(2, Math.round(height * MAP_SCALE));
+    blobTexture?.dispose();
+    blobTexture = new CanvasTexture(blobCanvas);
+    blobTexture.generateMipmaps = false;
+    blobTexture.minFilter = LinearFilter;
+    radius = Math.min(height * 0.26, 70);
 
-  function track(e) {
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = 1 - (e.clientY - rect.top) / rect.height;
-    const dt = Math.max(1, e.timeStamp - pointer.t) / 1000;
-    if (pointer.inside) {
-      // Smoothed velocity in canvas heights per second.
-      pointer.vx = pointer.vx * 0.5 + (((x - pointer.x) * rect.width) / rect.height / dt) * 0.5;
-      pointer.vy = pointer.vy * 0.5 + ((y - pointer.y) / dt) * 0.5;
-    }
-    pointer.x = x;
-    pointer.y = y;
-    pointer.t = e.timeStamp;
+    // Photo: centred, full width on phones, scaled to the short stage on desktop; always fills the height.
+    const w = Math.max(Math.min(width, height * 2.1), height * PHOTO_ASPECT);
+    photoWidth = w;
+    const h = w / PHOTO_ASPECT;
+    const top = Math.min(0, Math.max(height - h, height / 2 - h * PHOTO_FOCUS));
+    const u = material.uniforms;
+    u.uBlobs.value = blobTexture;
+    u.uAspect.value = width / height;
+    u.uPhotoRect.value.set((1 - w / width) / 2, 1 - (top + h) / height, w / width, h / height);
+    u.uFade.value.set(40 / width, 24 / height);
   }
 
-  function addPoint(vx, vy) {
-    const s = Math.hypot(vx, vy);
-    const k = s > MAX_SPEED ? MAX_SPEED / s : 1;
-    trail[head].set(pointer.x, pointer.y, vx * k, vy * k);
-    life[head] = 1;
-    head = (head + 1) % TRAIL;
+  // ---------- Blobs (css px, y down) ----------
+  let blobs = [];
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+
+  function addBlob(x, y, r, vx, vy, drop = false) {
+    if (blobs.length >= MAX_BLOBS) blobs.shift();
+    blobs.push({ x, y, r, vx, vy, drop, life: 1 });
+  }
+
+  // One stroke segment; velocity in css px / s
+  function stroke(x0, y0, x1, y1, vx, vy) {
+    const speed = Math.hypot(vx, vy);
+    const r = radius * (0.8 + Math.min(speed / 1500, 1) * 0.4);
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.min(12, Math.ceil(dist / (r * 0.35)));
+    for (let i = 1; i <= steps; i++) {
+      addBlob(x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps, r, vx, vy);
+    }
+    if (speed > 350 && Math.random() < 0.35) {
+      const a = Math.atan2(vy, vx) + (Math.random() - 0.5) * 1.6;
+      const s = Math.min(speed, 1200) * (0.25 + Math.random() * 0.3);
+      addBlob(x1, y1, r * (0.3 + Math.random() * 0.3), Math.cos(a) * s, Math.sin(a) * s, true);
+    }
+  }
+
+  function updateBlobs(dt) {
+    const c = blobCtx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, blobCanvas.width, blobCanvas.height);
+    c.scale(MAP_SCALE, MAP_SCALE);
+    for (const b of blobs) {
+      b.life -= dt / (b.drop ? DROP_LIFE : BLOB_LIFE);
+      if (b.life <= 0) continue;
+      if (b.drop) {
+        b.vy += GRAVITY * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+      }
+      const a = Math.min(1, b.life * 1.8) * 0.9;
+      const r = b.r * (0.55 + 0.45 * Math.min(1, b.life * 1.6));
+      const rg = `${Math.round(128 + clamp(b.vx / 1400) * 127)},${Math.round(128 + clamp(b.vy / 1400) * 127)},0`;
+      const g = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+      g.addColorStop(0, `rgba(${rg},${a})`);
+      g.addColorStop(0.5, `rgba(${rg},${a * 0.85})`);
+      g.addColorStop(1, `rgba(${rg},0)`);
+      c.fillStyle = g;
+      c.fillRect(b.x - r, b.y - r, r * 2, r * 2);
+    }
+    blobs = blobs.filter((b) => b.life > 0);
+    blobTexture.needsUpdate = true;
+  }
+
+  // ---------- Automatic swipe: once, unless the visitor gets there first ----------
+  const auto = { t: 0, on: true, x: 0, y: 0 };
+  function autoSwipe(dt) {
+    const from = auto.t / AUTO_TIME;
+    auto.t += dt;
+    const k = Math.min(1, auto.t / AUTO_TIME);
+    const e = k * k * (3 - 2 * k);
+    const span = Math.min(width, photoWidth) * 0.8;
+    const x = width / 2 + (e - 0.5) * span;
+    const y = height * (0.5 - 0.24 * Math.sin(e * Math.PI * 2.5));
+    if (from > 0) stroke(auto.x, auto.y, x, y, (x - auto.x) / dt, (y - auto.y) / dt);
+    auto.x = x;
+    auto.y = y;
+    if (k === 1) auto.on = false;
+  }
+
+  // ---------- Pointer ----------
+  let rect = canvas.getBoundingClientRect();
+  const pointer = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, inside: false };
+
+  function track(e) {
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    if (!pointer.inside) {
+      pointer.px = pointer.x;
+      pointer.py = pointer.y;
+      pointer.vx = pointer.vy = 0;
+      pointer.inside = true;
+    }
+    auto.on = false;
+    wake();
+  }
+  function followPointer(dt) {
+    const dx = pointer.x - pointer.px;
+    const dy = pointer.y - pointer.py;
+    if (!pointer.inside || Math.hypot(dx, dy) < 0.5) return;
+    pointer.vx += (dx / dt - pointer.vx) * 0.5;
+    pointer.vy += (dy / dt - pointer.vy) * 0.5;
+    stroke(pointer.px, pointer.py, pointer.x, pointer.y, pointer.vx, pointer.vy);
+    pointer.px = pointer.x;
+    pointer.py = pointer.y;
   }
 
   const opts = { passive: true };
-  hero.addEventListener('pointermove', (e) => {
-    track(e);
-    pointer.inside = true;
-    pointer.moved = true;
-    wake();
-  }, opts);
+  hero.addEventListener('pointermove', track, opts);
   hero.addEventListener('pointerdown', (e) => {
     rect = canvas.getBoundingClientRect();
-    pointer.inside = false;
+    if (e.pointerType !== 'mouse') pointer.inside = false;
     track(e);
-    pointer.inside = true;
-    pointer.vx = pointer.vy = 0;
-    addPoint(0, 0); // a tap drops a ripple
-    wake();
+    addBlob(pointer.x, pointer.y, radius * 1.2, 0, 0); // a tap alone opens a hole
   }, opts);
-  const leave = () => {
-    pointer.inside = false;
-    pointer.vx = pointer.vy = 0;
-  };
+  const leave = () => (pointer.inside = false);
   hero.addEventListener('pointerleave', leave, opts);
   hero.addEventListener('pointercancel', leave, opts); // the browser took over to scroll
   hero.addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && leave(), opts);
@@ -218,33 +324,27 @@ export async function initHero({ hero, stage, onFail }) {
   let active = true; // render the first frame
   let visible = true;
   let running = false;
+  let dead = false;
 
   function frame(now) {
     const dt = Math.min(last ? (now - last) / 1000 : 1 / 60, 0.1);
     last = now;
 
-    if (pointer.moved) {
-      pointer.moved = false;
-      addPoint(pointer.vx, pointer.vy);
-    }
-    let energy = 0;
-    for (let i = 0; i < TRAIL; i++) {
-      if (life[i] > 0) life[i] = Math.max(0, life[i] - dt / LIFETIME);
-      energy += life[i];
-    }
+    if (auto.on) autoSwipe(dt);
+    followPointer(dt);
+    updateBlobs(dt);
     material.uniforms.uTime.value = now / 1000;
-    material.uniforms.uEnergy.value = Math.min(1, energy / 4);
     renderer.render(scene, camera);
 
     // Fully settled: the canvas now shows the plain solid mark, so stop until the next movement.
-    if (energy === 0) {
+    if (!auto.on && blobs.length === 0) {
       active = false;
       updateLoop();
     }
   }
 
   function updateLoop() {
-    const shouldRun = active && visible && !document.hidden;
+    const shouldRun = !dead && active && visible && !document.hidden;
     if (shouldRun === running) return;
     running = shouldRun;
     last = 0;
@@ -270,10 +370,10 @@ export async function initHero({ hero, stage, onFail }) {
     width = r.width;
     height = r.height;
     renderer.setSize(width, height, false);
-    material.uniforms.uAspect.value = width / height;
     rect = r;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
+      layout();
       drawMark();
       wake();
     }, 150);
@@ -281,12 +381,15 @@ export async function initHero({ hero, stage, onFail }) {
 
   // ---------- Failure handling ----------
   function destroy() {
+    dead = true;
     renderer.setAnimationLoop(null);
     io.disconnect();
     ro.disconnect();
     geometry.dispose();
     material.dispose();
     texture?.dispose();
+    blobTexture?.dispose();
+    photoTexture.dispose();
     renderer.dispose();
     canvas.remove();
   }
@@ -296,6 +399,7 @@ export async function initHero({ hero, stage, onFail }) {
   });
 
   // ---------- Start ----------
+  layout();
   drawMark();
   await renderer.compileAsync(scene, camera);
   ro.observe(canvas);
