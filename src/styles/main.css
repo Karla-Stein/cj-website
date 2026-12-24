@@ -365,12 +365,13 @@ html.menu-open { overflow: hidden; }
   font-weight: 400;
   font-size: min(48vw, 24svh, 20rem);
   line-height: 0.9;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;                /* matches the WebGL letters, so the swap does not shift them */
   color: var(--color-particle);
   user-select: none;
   transition: opacity var(--dur-reveal) var(--ease-out);
 }
-.hero__mark span { color: var(--color-accent); }
+.hero__mark span { display: inline-block; }   /* so each letter can move on its own */
+.hero__mark .hero__dot { color: var(--color-accent); }
 
 .hero__canvas {
   position: absolute;
@@ -434,6 +435,39 @@ html.menu-open { overflow: hidden; }
 @media (min-width: 48rem) {
   .hero { padding-bottom: var(--space-10); }
   .hero__content .btn--block { display: inline-flex; width: auto; min-width: 18rem; }
+}
+
+/* Intro: plays once on load, CSS only, so it never waits for JS or three.js. The button and links
+   never animate. main.js holds the WebGL swap until the letters have landed. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__mark span { animation: hero-slam 620ms var(--ease-out) 80ms backwards; }
+  .hero__mark span:nth-child(2) { animation-delay: 200ms; }
+  .hero__mark .hero__dot { animation: hero-drop 560ms ease-in 560ms backwards; }
+  .hero__title span { animation: hero-curtain 700ms var(--ease-out) 260ms backwards; }
+  .hero__title .outline {
+    animation:
+      hero-curtain 700ms var(--ease-out) 400ms backwards,
+      hero-fill 800ms ease-out 700ms;
+  }
+}
+@keyframes hero-slam {
+  from { opacity: 0; transform: translateY(55%) scale(1.12); }
+}
+/* The dot falls in and bounces once */
+@keyframes hero-drop {
+  0% { opacity: 0; transform: translateY(-70%); }
+  20% { opacity: 1; }
+  55% { transform: none; animation-timing-function: ease-out; }
+  75% { transform: translateY(-9%); animation-timing-function: ease-in; }
+  100% { transform: none; }
+}
+/* The line rises from behind a fixed edge: the clip moves opposite to the text */
+@keyframes hero-curtain {
+  from { transform: translateY(130%); clip-path: inset(-10% -5% 120% -5%); }
+  to { transform: none; clip-path: inset(-10% -5% -10% -5%); }
+}
+@keyframes hero-fill {
+  35% { color: var(--color-text); }
 }
 
 /* ---------- Marquee ---------- */

@@ -41,6 +41,8 @@ if (stage && canUse3D()) {
     try {
       await document.fonts.load('400 100px Anton');
       const { initHero } = await import('./hero/liquid.js');
+      // Let the CSS letter intro finish first; allSettled, because a cancelled animation rejects.
+      await Promise.allSettled(stage.getAnimations({ subtree: true }).map((a) => a.finished));
       await initHero({ hero, stage, onFail: () => hero.classList.remove('is-3d') });
     } catch (err) {
       // Static letters stay visible; the page is never blank.
