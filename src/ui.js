@@ -29,7 +29,7 @@ export function initReveals() {
 
 // The Goals box asks for what CJ needs to know for each kind of enquiry.
 const GOALS_HINTS = {
-  'Fight prep & cornering': 'Fight date, discipline (MMA, boxing, BKFC), weight class, where the event is…',
+  Commentary: 'Event, date, where it is…',
 };
 
 export function initInterestLinks(select = document.querySelector('#f-interest')) {

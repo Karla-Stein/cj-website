@@ -750,6 +750,14 @@ main > section > .wrap { position: relative; z-index: 1; }
   .cards { grid-template-columns: repeat(3, 1fr); }
   .cards--four { grid-template-columns: repeat(2, 1fr); } /* offers: 2 × 2 */
 }
+/* One offer only: a single wide card, text left, details and button right */
+.card--solo { margin-top: var(--space-8); gap: var(--space-5); }
+.card--solo .card__title { margin-top: 0; }
+.card--solo .btn { margin-top: var(--space-5); }
+.card--solo .card__alt { display: table; margin-inline: auto; }
+@media (min-width: 54rem) {
+  .card--solo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); padding: var(--space-8); }
+}
 .card__alt { align-self: center; margin-top: var(--space-3); font-size: var(--fs-small); }
 
 /* ---------- Online courses ---------- */
@@ -809,6 +817,7 @@ main > section > .wrap { position: relative; z-index: 1; }
 .stop__cap { margin-top: var(--space-1); color: var(--color-text-soft); font-size: 0.875rem; }
 
 .stop__final {
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -822,8 +831,9 @@ main > section > .wrap { position: relative; z-index: 1; }
 .stop__final .eyebrow { color: var(--color-on-accent); }
 .stop__final-title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 14vw, 4.5rem);
-  line-height: 0.9;
+  font-size: clamp(2.5rem, 12vw, 4rem);   /* fallback without container units */
+  font-size: min(23cqi, 4.5rem);          /* scales with the card, so "Marbella" always fits */
+  line-height: 1;
   text-transform: uppercase;
 }
 .stop__final p:not([class]) { font-weight: 500; }

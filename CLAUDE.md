@@ -2,7 +2,7 @@
 
 ## Project
 
-A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fight experience who offers **1-to-1 training**. CJ is **moving to Marbella in March 2027**.
+A marketing website for **CJ**, a former MMA fighter with 20 years of fight experience who offers **1-to-1 training**. CJ is **moving to Marbella in March 2027**.
 
 - **From January 2027:** visitors book sessions at CJ's *current* location through our own **Django booking backend** (instant confirmation, no online payment yet). Keep that location vague on the site; the booking confirmation says where. If the backend isn't ready by Christmas, Calendly is the fallback.
 - **Now until March:** visitors interested in Marbella **join a waitlist**.
@@ -20,6 +20,13 @@ A marketing website for **CJ**, a former MMA fighter with nearly 20 years of fig
 - Design and test **mobile first** (about 375px wide). Desktop is secondary.
 - Visitors have a short attention span: the value proposition and the Book a Session button must be visible in the first screen, without scrolling.
 - Visitors are in the EU (Spain), so GDPR applies to anything that collects personal data.
+
+## Current offer (decided 2026-12-31, overrides the scope below)
+
+- CJ only offers **private 1-to-1 training** for now. Fight camps, online coaching, fight prep/cornering, team sessions and the whole Partners section are **off the site**, parked in `docs/hidden-sections.html` in case they return.
+- Still on the site: online courses (coming soon), commentary, story ring.
+- Hero headline: "20 years / fight experience." Always "20 years", never "nearly 20" or "~20". Marbella line: "Coming to Marbella 2027".
+- Form interests: Private training, Online courses, Commentary. No 1-to-1 vs group choice.
 
 ## Version 1 scope (live by Christmas 2026)
 

@@ -1,0 +1,138 @@
+<!-- Parked homepage sections, hidden 2026-12-31 because CJ doesn't offer them for now.
+     This file is not part of the build, so nothing here is public. To bring something back, copy it
+     into index.html, re-add its form option and (for partners) the "Work with CJ" menu links:
+     <a href="#partners">Work with CJ</a>. Check that data-interest matches a form option exactly.
+     The "Fight prep & cornering" hint for the Goals box was in GOALS_HINTS in src/ui.js:
+     'Fight date, discipline (MMA, boxing, BKFC), weight class, where the event is…' -->
+
+      <!-- ============ OFFERS ============ -->
+      <section class="section section--tight" data-stack id="train" aria-labelledby="train-title">
+        <div class="aurora" aria-hidden="true"></div>
+        <div class="wrap">
+          <p class="eyebrow reveal">Ways to train</p>
+          <h2 class="section-title reveal" id="train-title">Pick your<br />corner.</h2>
+
+          <div class="cards cards--four">
+            <article class="card glass reveal">
+              <span class="card__num">01</span>
+              <h3 class="card__title">Private training</h3>
+              <p>One-to-one sessions built around your level and your goals. <!-- TODO: what a session involves, length, price --></p>
+              <ul class="slash-list">
+                <li>In London until March 2027</li>
+                <li>At your villa</li>
+                <li>At your hotel</li>
+                <li>At the gym</li>
+              </ul>
+              <a class="btn btn--block" data-book href="#book">Book a Session</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="pill">Spring 2027</span>
+              <span class="card__num">02</span>
+              <h3 class="card__title">Fight camps</h3>
+              <p>Small-group camps in Marbella. Proper training, real coaching. <!-- TODO: camp length, dates, level --></p>
+              <ul class="slash-list">
+                <li>Small groups</li>
+                <li>In Marbella</li>
+                <li>From March 2027</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight camp">Register interest</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="card__num">03</span>
+              <h3 class="card__title">Online coaching</h3>
+              <p>Not in Marbella? Train with CJ from anywhere.</p>
+              <ul class="slash-list">
+                <li>Train from anywhere</li>
+                <li>Flexible training built around your goals</li>
+                <li>Personalised programmes and technical feedback</li>
+                <li>Ongoing support, accountability and progress tracking</li>
+              </ul>
+              <!-- A single online session is bookable; ongoing coaching programmes are an enquiry -->
+              <a class="btn btn--block" data-book="online" href="#book" aria-label="Book an online session">Book a Session</a>
+              <a class="text-link card__alt" href="#waitlist" data-interest="Online coaching">Ask about coaching programmes</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="card__num">04</span>
+              <h3 class="card__title">In your corner</h3>
+              <p>Got a fight coming up? CJ gets you fight ready and corners you on the night.</p>
+              <ul class="slash-list">
+                <li>MMA, boxing and bare-knuckle (BKFC)</li>
+                <li>All levels, first fight to pro</li>
+                <li>Prep built around your fight date</li>
+                <li>Travels to your event</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Fight prep &amp; cornering">Get fight ready</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PARTNERS ============ -->
+      <section class="section section--tight" id="partners" aria-labelledby="partners-title">
+        <div class="aurora" aria-hidden="true"></div>
+        <div class="wrap">
+          <p class="eyebrow reveal">Work with CJ</p>
+          <h2 class="section-title reveal" id="partners-title">Partners &amp;<br />collaborations.</h2>
+
+          <div class="cards">
+            <article class="card glass reveal">
+              <span class="card__num">For hotels &amp; villas</span>
+              <h3 class="card__title">Guest experiences</h3>
+              <p>Give your guests private training with a former MMA fighter, at your property.</p>
+              <ul class="slash-list">
+                <li>Concierge referral partnership</li>
+                <li>Bookable guest experience</li>
+                <li>Regular resident sessions</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Hotel or villa partnership">Partner with CJ</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="card__num">For teams</span>
+              <h3 class="card__title">Team sessions</h3>
+              <p>A fighter's session for offsites, retreats and team trips. All levels. <!-- TODO: length, group size, sparring yes/no --></p>
+              <ul class="slash-list">
+                <li>Offsites and retreats</li>
+                <li>All levels</li>
+                <li>At your venue or the gym</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Team session">Enquire for your team</a>
+            </article>
+
+            <article class="card glass reveal">
+              <span class="card__num">For brands &amp; creators</span>
+              <h3 class="card__title">Collaborations</h3>
+              <p>Content, campaigns and events with a real fighter who is at home on camera.</p>
+              <ul class="slash-list">
+                <li>Brand and sponsorship deals</li>
+                <li>Content collaborations</li>
+                <li>Seminars and guest sessions</li>
+              </ul>
+              <a class="btn btn--ghost btn--block" href="#waitlist" data-interest="Brand or creator collaboration">Collaborate with CJ</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FORM: full interest list and format choice ============ -->
+<select id="f-interest" name="interest" required>
+                <option>Private training in Marbella</option>
+                <option>Fight camp</option>
+                <option>Online coaching</option>
+                <option>Online courses</option>
+                <option>Fight prep &amp; cornering</option>
+                <option>Team session</option>
+                <option>Hotel or villa partnership</option>
+                <option>Brand or creator collaboration</option>
+                <option>Commentary booking</option>
+              </select>
+
+            <fieldset class="field field--choice">
+              <legend>Format</legend>
+              <label class="choice"><input type="radio" name="format" value="1-to-1" checked /> <span>1-to-1</span></label>
+              <label class="choice"><input type="radio" name="format" value="Group" /> <span>Group</span></label>
+            </fieldset>
+
