@@ -889,3 +889,23 @@ class DesignedEmailTests(BookingTestCase):
         send_booking_emails(b)
         client = next(m for m in mail.outbox if m.to == ["ana@example.com"])
         self.assertNotIn("<b>Eve</b>", self.html_of(client))
+
+    def test_emails_show_the_session_description(self):
+        from .emails import send_booking_emails
+
+        booking = self.book(at(self.day, 10))
+        st = booking.session_type
+        for description, shown, hidden in (
+            ("Test Gym,\n1 Test Street", "Test Gym, 1 Test Street", "exact"),
+            ("", "exact meeting point", "Details:"),
+        ):
+            st.description = description
+            mail.outbox.clear()
+            send_booking_emails(booking)
+            message = next(
+                m for m in mail.outbox if m.to == ["ana@example.com"]
+            )
+            html = message.alternatives[0][0]
+            self.assertIn(shown, message.body)
+            self.assertIn(shown, html)
+            self.assertNotIn(hidden, message.body)

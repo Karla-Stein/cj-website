@@ -2,7 +2,7 @@
 // Loaded on demand by src/booking.js the first time someone taps Book a Session.
 // Full screen on phones, a centred panel on desktop. Uses <dialog> for focus trapping and Escape.
 import { ApiError, createBooking, getSessionTypes } from './api.js';
-import { SlotPicker, durationLabel, esc, icsHref, placeLabel } from './picker.js';
+import { SlotPicker, descriptionLine, durationLabel, esc, icsHref, placeLabel } from './picker.js';
 import { currentRef } from '../waitlist.js';
 
 let dialog;
@@ -150,7 +150,8 @@ async function pickTime(type) {
 function renderTimes(notice = '') {
   body.innerHTML = `
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">Pick a time.</h2>
-    <p class="sheet__meta">${esc(state.type.name)} · ${esc(durationLabel(state.type))}</p>
+    <p class="sheet__meta">${esc(state.type.name)} · ${esc(durationLabel(state.type))} · ${esc(placeLabel(state.type))}</p>
+    ${descriptionLine(state.type, 'sheet__where')}
     ${notice ? `<p class="sheet__notice" role="alert">${esc(notice)}</p>` : ''}
     <div class="picker" data-picker></div>`;
   state.picker.render(body.querySelector('[data-picker]'), {
@@ -177,6 +178,7 @@ function details(startIso) {
     <div class="summary">
       <p class="summary__when">${esc(state.picker.longDate(startIso))}, ${state.picker.timeOf(startIso)}</p>
       <p class="summary__what">${esc(state.type.name)} · ${esc(durationLabel(state.type))} · ${esc(placeLabel(state.type))}</p>
+      ${descriptionLine(state.type, 'summary__what')}
       <button class="text-link" type="button" data-change>Change</button>
     </div>
     <form class="form sheet__form" novalidate>
@@ -323,15 +325,16 @@ async function submit(form) {
 // ---------- Done ----------
 function done(booking) {
   const p = state.picker;
-  const ics = icsHref({ start: booking.start, end: booking.end, title: `${booking.session_type} with CJ`, location: booking.location });
+  const ics = icsHref({ start: booking.start, end: booking.end, title: `${booking.session_type} with CJ`, location: booking.location, description: state.type.description });
   setStep('Booked', null);
   body.innerHTML = `
     <h2 class="sheet__title" id="sheet-title" tabindex="-1">You're booked<span class="accent">.</span></h2>
     <div class="summary summary--done">
       <p class="summary__when">${esc(p.longDate(booking.start))}, ${p.timeOf(booking.start)}–${p.timeOf(booking.end)}</p>
       <p class="summary__what">${esc(booking.session_type)} · ${esc(booking.location)}</p>
+      ${descriptionLine(state.type, 'summary__what')}
     </div>
-    <p class="sheet__lead">A confirmation is on its way to <b>${esc(state.form.email)}</b>. CJ will be in touch with the exact meeting point.</p>
+    <p class="sheet__lead">A confirmation is on its way to <b>${esc(state.form.email)}</b>.${state.type.description ? '' : ' CJ will be in touch with the exact meeting point.'}</p>
     <a class="btn btn--block btn--ghost" href="${ics}" download="session-with-cj.ics">Add to calendar</a>
     <button class="btn btn--block" type="button" data-close-done>Done</button>`;
   body.querySelector('[data-close-done]').addEventListener('click', () => dialog.close());

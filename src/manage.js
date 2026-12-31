@@ -2,7 +2,7 @@
 // older emails used /manage.html#<uuid>, which still works.
 // Shows the booking and lets the client move it (same session type) or cancel it, until the deadline.
 import { ApiError, cancelBooking, getBooking, rescheduleBooking } from './booking/api.js';
-import { SlotPicker, esc, icsHref, longDateIn, timeIn } from './booking/picker.js';
+import { SlotPicker, descriptionLine, esc, icsHref, longDateIn, timeIn } from './booking/picker.js';
 
 const root = document.querySelector('[data-manage]');
 const fromPath = location.pathname.match(/^\/b\/([A-Za-z0-9]{6,20})\/?$/);
@@ -14,7 +14,7 @@ const when = (b) => `${longDateIn(tz, b.start)}, ${timeIn(tz, b.start)}–${time
 const where = (b) => (b.address ? `${b.location}: ${b.address}` : b.location);
 const deadline = (b) => `${longDateIn(tz, b.change_deadline)}, ${timeIn(tz, b.change_deadline)}`;
 const calendar = (b) =>
-  icsHref({ start: b.start, end: b.end, title: `${b.session_type.name} with CJ`, location: where(b) });
+  icsHref({ start: b.start, end: b.end, title: `${b.session_type.name} with CJ`, location: where(b), description: b.session_type.description });
 
 function show(html) {
   root.innerHTML = html;
@@ -26,6 +26,7 @@ function summary(b, extra = '') {
   return `<div class="summary summary--done">
       <p class="summary__when">${esc(when(b))}</p>
       <p class="summary__what">${esc(b.session_type.name)} · ${esc(where(b))}</p>
+      ${descriptionLine(b.session_type, 'summary__what')}
       ${extra}
     </div>`;
 }

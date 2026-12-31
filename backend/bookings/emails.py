@@ -52,12 +52,20 @@ def _session(booking):
     return f"{st.name} ({st.duration_minutes} min)"
 
 
+def _description(booking):
+    """The session type's text from the admin, e.g. the gym's address."""
+    return " ".join(booking.session_type.description.split())
+
+
 def _details(booking):
-    return [
+    details = [
         ("Session", _session(booking)),
         ("When", _when(booking.start, booking.end)),
         ("Where", _where(booking)),
     ]
+    if description := _description(booking):
+        details.append(("Details", description))
+    return details
 
 
 def _policy_url():
@@ -177,10 +185,13 @@ def send_booking_emails(booking):
         heading="You're booked",
         intro=[f"Hi {booking.name},", "You're booked in with CJ."],
         details=_details(booking),
-        # TODO: real meeting point / gym address once CJ supplies it.
         after=[
-            "CJ will be in touch before the session with the exact "
-            "meeting point."
+            (
+                "Not sure where to go? Just reply to this email."
+                if _description(booking)
+                else "CJ will be in touch before the session with the exact "
+                "meeting point."
+            )
         ],
         button=button,
         note=note,

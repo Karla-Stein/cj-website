@@ -4,7 +4,7 @@
 
 A marketing website for **CJ**, a former MMA fighter with 20 years of fight experience who offers **1-to-1 training**. CJ is **moving to Marbella in March 2027**.
 
-- **From January 2027:** visitors book sessions at CJ's *current* location through our own **Django booking backend** (instant confirmation, no online payment yet). Keep that location vague on the site; the booking confirmation says where. If the backend isn't ready by Christmas, Calendly is the fallback.
+- **From January 2027:** visitors book sessions at CJ's *current* location through our own **Django booking backend** (instant confirmation, no online payment yet). The gym's name and address come from the session type's **description** in the admin and show throughout the booking flow, emails and calendar file; the rest of the site just says London. If the backend isn't ready by Christmas, Calendly is the fallback.
 - **Now until March:** visitors interested in Marbella **join a waitlist**.
 
 **Main goal:** get visitors to click **Book a Session**. Every page and section should lead toward that button. The Marbella waitlist is the **secondary** action: smaller and lower down, never competing with the main button. Judge design decisions by whether they help or hurt booking.

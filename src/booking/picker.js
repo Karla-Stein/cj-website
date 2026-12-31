@@ -33,12 +33,18 @@ const offsetIn = (tz, iso) =>
     .formatToParts(new Date(iso))
     .find((p) => p.type === 'timeZoneName')?.value || '';
 
-export function icsHref({ start, end, title, location }) {
+// The session type's description from the admin (e.g. the gym's name and address).
+export const descriptionLine = (st, cls) => (st.description ? `<p class="${cls}">${esc(st.description)}</p>` : '');
+
+const icsText = (s) => String(s ?? '').replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+
+export function icsHref({ start, end, title, location, description = '' }) {
   const z = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CJ//Booking//EN', 'BEGIN:VEVENT',
     `UID:${z(start)}-${Math.random().toString(36).slice(2)}@cj`, `DTSTAMP:${z(new Date().toISOString())}`,
-    `DTSTART:${z(start)}`, `DTEND:${z(end)}`, `SUMMARY:${title}`, `LOCATION:${location}`,
+    `DTSTART:${z(start)}`, `DTEND:${z(end)}`, `SUMMARY:${title}`, `LOCATION:${icsText(location)}`,
+    ...(description ? [`DESCRIPTION:${icsText(description)}`] : []),
     'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
