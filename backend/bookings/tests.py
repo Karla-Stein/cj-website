@@ -895,17 +895,10 @@ class DesignedEmailTests(BookingTestCase):
 
         booking = self.book(at(self.day, 10))
         st = booking.session_type
-        for description, shown, hidden in (
-            ("Test Gym,\n1 Test Street", "Test Gym, 1 Test Street", "exact"),
-            ("", "exact meeting point", "Details:"),
-        ):
-            st.description = description
-            mail.outbox.clear()
-            send_booking_emails(booking)
-            message = next(
-                m for m in mail.outbox if m.to == ["ana@example.com"]
-            )
-            html = message.alternatives[0][0]
-            self.assertIn(shown, message.body)
-            self.assertIn(shown, html)
-            self.assertNotIn(hidden, message.body)
+        st.description = "Test Gym,\n1 Test Street"
+        mail.outbox.clear()
+        send_booking_emails(booking)
+        message = next(m for m in mail.outbox if m.to == ["ana@example.com"])
+        for body in (message.body, message.alternatives[0][0]):
+            self.assertIn("Test Gym, 1 Test Street", body)
+            self.assertIn("exact meeting point", body)

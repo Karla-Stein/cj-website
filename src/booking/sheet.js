@@ -334,7 +334,7 @@ function done(booking) {
       <p class="summary__what">${esc(booking.session_type)} · ${esc(booking.location)}</p>
       ${descriptionLine(state.type, 'summary__what')}
     </div>
-    <p class="sheet__lead">A confirmation is on its way to <b>${esc(state.form.email)}</b>.${state.type.description ? '' : ' CJ will be in touch with the exact meeting point.'}</p>
+    <p class="sheet__lead">A confirmation is on its way to <b>${esc(state.form.email)}</b>. CJ will be in touch with the exact meeting point.</p>
     <a class="btn btn--block btn--ghost" href="${ics}" download="session-with-cj.ics">Add to calendar</a>
     <button class="btn btn--block" type="button" data-close-done>Done</button>`;
   body.querySelector('[data-close-done]').addEventListener('click', () => dialog.close());

@@ -186,12 +186,8 @@ def send_booking_emails(booking):
         intro=[f"Hi {booking.name},", "You're booked in with CJ."],
         details=_details(booking),
         after=[
-            (
-                "Not sure where to go? Just reply to this email."
-                if _description(booking)
-                else "CJ will be in touch before the session with the exact "
-                "meeting point."
-            )
+            "CJ will be in touch before the session with the exact "
+            "meeting point."
         ],
         button=button,
         note=note,
